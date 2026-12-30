@@ -12,11 +12,43 @@ h1,h2,p{margin:0}h1{font-size:27px;font-weight:600;letter-spacing:-.7px}h2{font-
 @media(max-width:940px){.row{grid-template-columns:90px 1fr 112px 86px 90px;gap:8px}.stat{padding:0 12px}.panels{grid-template-columns:1.45fr 1fr}.panel{padding-inline:14px}.stat small{display:none}}
 @media(max-width:760px){nav{gap:14px;height:55px}.brand{font-size:18px}.navlink{display:none}.top{margin-top:16px}.stats{grid-template-columns:repeat(6,1fr);row-gap:15px}.stat{grid-column:span 2}.stat:nth-child(-n+2){grid-column:span 3}.stat:nth-child(3){border:0}.stat strong{font-size:23px}.stat span{font-size:13px}.panels{display:block}.panel+.panel{border-left:none;border-top:1px solid var(--rule)}.plot{height:130px}.column:nth-of-type(even) span{display:none}.item{display:block;padding:14px}.item button{padding:3px 0}.cols{display:none}.row{grid-template-columns:1fr auto auto;padding:13px}.row p,.row small{grid-column:1/-1}.row p{grid-row:2}.row small{grid-row:3}.tools{width:100%}.tools select,.tools input{min-width:0;flex:1}.tools button{padding-inline:3px}#search{width:100px}.brand svg{width:28px;height:28px}nav .app{padding:7px 10px}h1{font-size:24px}button,select,input{min-height:42px}}
 @media(prefers-reduced-motion:no-preference){button,.column i{transition:background .14s}.track i{transition:width .2s}}
+ 
+.panels{position:relative}
+.browse{display:flex;align-items:center;gap:7px}
+.browse h2{min-width:0}
+#view{font:inherit;letter-spacing:inherit;border:0;padding:0 3px 0 0;margin-left:-3px;max-width:100%;min-height:26px;text-overflow:ellipsis}
+#position{margin-left:auto;font-size:13px;color:var(--gray);white-space:nowrap}
+.step{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--rule);box-shadow:0 2px 5px #152c4510;color:#304b68;flex-shrink:0}
+.step:hover{color:var(--blue);border-color:#b6cce7}
+@media(min-width:1320px){.step{position:absolute;top:calc(50% - 21px)}#back{left:-56px}#next{right:-56px}}
+@media(max-width:1319px){.step{width:36px;min-height:36px;height:36px}.browse{flex-wrap:wrap}.browse h2{flex:1 1 270px}}
+@media(max-width:550px){.browse h2{flex-basis:100%}#position{margin-left:0;margin-right:auto}.step{width:42px;height:42px}}
+.plot.summary .column span{display:block}
+.plot svg{position:absolute;width:100%;height:100%;pointer-events:none}
+.plot.summary .column:hover{background:transparent}
+.plot.summary .column:after{display:none}
+.column em{font-style:normal;color:#1a437a;font-size:13px;font-weight:600;position:absolute;bottom:calc(var(--v) + 6px)}
+.column i.point{position:absolute;bottom:var(--v);transform:translateY(50%);border-radius:50%;width:13px;height:13px;border:2px solid white;box-shadow:0 0 0 1px #2464ca}
+.plot.list{background:none;border:none;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;align-content:start}
+.list button{border:none;padding:2px 0;min-height:0;font-size:13px;text-align:left}
+.list b{float:right;font-weight:600}
+.list i{display:block;background:#eef2f7;height:7px;margin-top:4px;border-radius:2px}
+.list i:before{content:"";display:block;width:var(--v);height:100%;background:#2464ca;border-radius:2px}
+.list button[aria-pressed=true] i:before,.list button:hover i:before{background:#003785}
+.plot.mix{margin:18px 0 0;background:none;border:none;display:block}
+.mix div{display:flex;margin-bottom:10px;align-items:center;gap:2px}
+.mix span{width:90px;font-size:13px}
+.mix button{padding:0;min-height:31px;background:var(--color);border:0;color:white;border-radius:3px;font-weight:600}
+.mix button:hover,.mix button[aria-pressed=true]{outline:2px solid #132846;outline-offset:1px}
+.mix small{font-size:12px;display:inline-flex;align-items:center;margin-right:12px}
+@media(max-width:940px){.plot.list,.plot.mix{height:auto;min-height:130px}}
+@media(max-width:490px){.plot.list{grid-template-columns:1fr}.list button{min-height:42px}.mix span{width:68px}}
+@media(prefers-reduced-motion:no-preference){.enter{animation:enter .2s ease-out}@keyframes enter{from{opacity:.5;transform:translateX(var(--shift))}}}
 </style></head>
 <body><header><nav><div class="brand"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(0)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(60)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(120)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(180)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(240)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(300)"/></svg>RetailPulse</div><a class="navlink" href="#reviews">Reviews</a><a class="navlink" href="#about">About</a><a class="end" href="https://github.com/Steve0a/RetailPulse-AI">GitHub ↗</a><a class="app" href="https://retailpulse-steve.streamlit.app/" target="_blank" rel="noopener">Full report ↗</a></nav></header>
 <main><div class="line top"><div><h1>Walmart customer reviews</h1><p class="sub">10 sample reviews &nbsp;·&nbsp; January 14 – April 1, 2026</p></div>
 <div class="tools"><select id="dept" aria-label="Department"><option value="">All departments</option></select><select id="month" aria-label="Month"><option value="">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option></select><button class="reset" id="reset">Reset</button></div></div>
-<section class="box"><div class="stats" id="stats"></div><div class="panels" id="panels"><div class="panel"><h2>Star ratings by review</h2><p class="sub">Select a bar to read that review.</p><div id="plot" class="plot"></div></div>
+<section class="box"><div class="stats" id="stats"></div><div class="panels" id="panels"><div class="panel"><div class="browse"><h2><select id="view" aria-label="Choose a chart"></select></h2><span id="position" aria-live="polite"></span><button class="step" id="back" aria-label="Previous chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="step" id="next" aria-label="Next chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="sub" id="intro"></p><div id="plot" class="plot"></div></div>
 <div class="panel"><h2>How do customers feel?</h2><p class="sub">Based on the words in each review</p><div id="groups"></div><div id="ratings"></div></div></div>
 <div class="item"><p id="finding"></p><button id="action"></button></div></section>
 <section class="line" id="reviews"><div><h2 tabindex="-1" id="heading">Customer comments <span id="count" aria-live="polite"></span></h2><small id="scope"></small></div><div class="tools"><button class="reset" id="clear" hidden>Clear</button><input type="search" placeholder="Search comments" id="search" aria-label="Search comments"><select id="sort" aria-label="Sort comments"><option>Newest first</option><option>Lowest rating</option><option>Highest rating</option></select></div></section>
@@ -39,21 +71,91 @@ function clearFilters(){kind=value='';$('search').value='';$('sort').selectedInd
 function reset(){$('dept').value=$('month').value='';clearFilters();draw()}
 function results(){
 const filter=$('search').value.toLowerCase().trim(),sort=$('sort').selectedIndex;
-let list=base.filter(r=>(!kind||(kind==='tone'?mood(r)===value:kind==='star'?r.r===value:kind==='date'?r.d===value:r.r<=2))&&r.q.toLowerCase().includes(filter));
+let list=base.filter(r=>(!kind||(kind==='tone'?mood(r)===value:kind==='star'?r.r===value:kind==='date'?r.d===value:matches(r,kind,value)))&&r.q.toLowerCase().includes(filter));
 list.sort((a,b)=>sort===1?a.r-b.r:sort===2?b.r-a.r:b.d.localeCompare(a.d));
 $('count').textContent='('+list.length+')';
-$('scope').textContent=[$('dept').selectedOptions[0].text,$('month').selectedOptions[0].text,kind==='tone'?names[value]:kind==='star'?value+' star'+(value===1?'':'s'):kind==='date'?value:kind?'1–2 stars':''].filter(Boolean).join(' · ');
+$('scope').textContent=[$('dept').selectedOptions[0].text,$('month').selectedOptions[0].text,kind==='tone'?names[value]:kind==='star'?value+' star'+(value===1?'':'s'):kind==='date'?value:kind==='tag'?value:kind==='month'?months[value]:kind==='mix'?bands[Math.floor(value/3)]+' · '+names[value%3]:kind?'1–2 stars':''].filter(Boolean).join(' · ');
 $('clear').hidden=!(kind||filter||sort);
 $('table').innerHTML=list.length?'<div class="row cols"><span>Date</span><span>Review</span><span>Department</span><span>Rating</span><span>How it reads</span></div>'+list.map(r=>'<div class="row"><time>'+date(r)+', 2026</time><p>'+r.q+(r.r<=2&&mood(r)===0?'<span class="hint">Check the wording. The rating is low, but the software read this as positive.</span>':'')+'</p><small>'+r.tags.join(' · ')+'</small><span class="stars" aria-label="'+r.r+' out of 5">'+'★'.repeat(r.r)+'<i>'+'★'.repeat(5-r.r)+'</i></span><span><i class="dot" style="--color:'+colors[mood(r)]+'"></i>'+names[mood(r)]+'</span></div>').join(''):'<div class="item">No matching reviews. <button id="again">Reset filters</button></div>';
 if($('again'))$('again').onclick=reset;
 document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(!!kind&&kind===b.dataset.kind&&String(value)===b.dataset.val)));
 }
+const views=['Star ratings by review','Average rating by month','Reviews by month','Reviews by department','Average rating by department','Reviews by star rating','Words vs. star ratings'];
+views.forEach((v,i)=>$('view').add(new Option(v,i)));
+const months=['Jan','Feb','Mar','Apr'],monthOf=r=>Number(r.d.slice(5,7))-1;
+const average=rows=>rows.reduce((sum,r)=>sum+r.r,0)/rows.length;
+const bands=['1–2 stars','3 stars','4–5 stars'],band=r=>r.r<3?0:r.r===3?1:2;
+const matches=(r,k,v)=>k==='month'?monthOf(r)===v:k==='tag'?r.tags.includes(v):k==='mix'?band(r)*3+mood(r)===v:r.r<=2;
+function chart(){
+ const v=$('view').selectedIndex,p=$('plot');
+ $('position').textContent=(v+1)+' of '+views.length;
+ $('back').title='Previous · '+views[(v+views.length-1)%views.length];
+ $('next').title='Next · '+views[(v+1)%views.length];
+ $('intro').textContent=['Select a bar to read that review.','Select a point to read reviews from that month.','Select a month to read its reviews.','A review can mention more than one department.','Select a department to see the reviews behind its score.','Select a rating to read the matching comments.','Colors show how the software read each comment.'][v];
+ p.className='plot';
+ if(!base.length){p.replaceChildren();return}
+ if(v===0){
+ $('plot').innerHTML=[5,4,3,2,1].map(x=>'<span class="axis" style="top:'+(5-x)*20+'%">'+x+'</span>').join('')+base.map(r=>'<button class="column" data-kind="date" data-val="'+r.d+'" data-tip="'+date(r)+' · '+r.r+'/5" aria-label="'+date(r)+', '+r.r+' out of 5"><i style="height:'+20*r.r+'%"></i><span>'+date(r)+'</span></button>').join('');
+ return
+ }
+ if(v===3||v===4){
+ p.classList.add('list');
+ const tags=[...new Set(base.flatMap(r=>r.tags))].map(tag=>{
+ const rows=base.filter(r=>r.tags.includes(tag));
+ return {tag,num:v===3?rows.length:average(rows)}
+ }).sort((a,b)=>b.num-a.num||a.tag.localeCompare(b.tag));
+ const max=v===3?tags[0].num:5;
+ p.innerHTML=tags.map(({tag,num})=>`<button data-kind="tag" data-val="${tag}"><b>${v===3?num:num.toFixed(1)+' ★'}</b>${tag}<i style="--v:${100*num/max}%"></i></button>`).join('');
+ return
+ }
+ if(v===6){
+ p.classList.add('mix');
+ const palette=[colors[0],'#60738b',colors[2]];
+ p.innerHTML=bands.map((label,j)=>{
+ const rows=base.filter(r=>band(r)===j);
+ return '<div><span>'+label+'</span>'+(rows.length?names.map((name,i)=>{
+ const n=rows.filter(r=>mood(r)===i).length;
+ return n?`<button data-kind="mix" data-val="${j*3+i}" title="${label} · ${name} · ${n}" aria-label="${label}, ${name}, ${n} reviews" style="flex:${n};--color:${palette[i]}">${n}</button>`:''
+ }).join(''):'<small>No reviews</small>')+'</div>'
+ }).join('')+names.map((name,i)=>`<small><i class="dot" style="--color:${palette[i]}"></i>${name}</small>`).join('');
+ return
+ }
+ const line=v===1,stars=v===5;
+ p.classList.add('summary');
+ const series=(stars?[1,2,3,4,5]:months.map((_,i)=>i).filter(i=>!$('month').value||i===Number($('month').value)-1)).map(key=>{
+ const rows=base.filter(r=>stars?r.r===key:monthOf(r)===key);
+ return {key,label:stars?key+'★':months[key],n:rows.length,y:line&&rows.length?average(rows):rows.length}
+ });
+ const max=line?5:Math.max(...series.map(d=>d.y));
+ p.style.backgroundImage='repeating-linear-gradient(to bottom,#e8ecf0 0 1px,transparent 1px '+(100/max)+'%)';
+ let html=Array.from({length:max},(_,i)=>`<span class="axis" style="top:${100*i/max}%">${max-i}</span>`).join('');
+ if(line)html+='<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+series.map((d,i)=>i&&d.n&&series[i-1].n?`<line x1="${100*(i-.5)/series.length}" x2="${100*(i+.5)/series.length}" y1="${100-20*series[i-1].y}" y2="${100-20*d.y}" stroke="#2464ca" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`:'').join('')+'</svg>';
+ p.innerHTML=html+series.map(({key,label,n,y})=>{
+ const value=line?(n?y.toFixed(1):'—'):n;
+ return `<button class="column" data-kind="${stars?'star':'month'}" data-val="${key}" style="--v:${100*y/max}%" ${n?'':'disabled'} aria-label="${label}, ${line&&n?value+' out of 5, ':''}${n} reviews"><em>${value}</em>${n?(line?'<i class="point"></i>':'<i style="height:var(--v)"></i>'):''}<span>${label}</span></button>`
+ }).join('');
+}
+function change(step){
+ const s=$('view');
+ if(step)s.selectedIndex=(s.selectedIndex+step+views.length)%views.length;
+ $('plot').style.removeProperty('background-image');
+ chart();results();
+ const p=$('plot');
+ p.style.setProperty('--shift',step<0?'-7px':'7px');
+ void p.offsetWidth;p.classList.add('enter');
+}
+$('back').onclick=()=>change(-1);
+$('next').onclick=()=>change(1);
+$('view').onchange=()=>change(0);
+document.querySelector('.browse').onkeydown=e=>{
+ if(e.target.tagName==='BUTTON'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}
+};
 function draw(){
 base=data.filter(r=>(!$('dept').value||r.tags.includes($('dept').value))&&(!$('month').value||r.d.slice(5,7)===$('month').value));
 const n=base.length,c=names.map((_,i)=>base.filter(r=>mood(r)===i).length),pct=x=>n?Math.round(100*x/n)+'%':'—';
 $('stats').innerHTML=['Reviews','Average rating',...names].map((k,i)=>'<button class="stat" data-kind="'+(i<2?'':'tone')+'" data-val="'+(i-2)+'" '+(!n?'disabled':'')+'><span>'+k+'</span><strong>'+(i===0?n:i===1?n?(base.reduce((v,r)=>v+r.r,0)/n).toFixed(1):'—':pct(c[i-2]))+'</strong><small>'+(i===0?'':i===1?'/ 5':c[i-2]+' of '+n)+'</small></button>').join('');
 $('panels').hidden=!n;
-$('plot').innerHTML=[5,4,3,2,1].map(x=>'<span class="axis" style="top:'+(5-x)*20+'%">'+x+'</span>').join('')+base.map(r=>'<button class="column" data-kind="date" data-val="'+r.d+'" data-tip="'+date(r)+' · '+r.r+'/5" aria-label="'+date(r)+', '+r.r+' out of 5"><i style="height:'+20*r.r+'%"></i><span>'+date(r)+'</span></button>').join('');
+chart();
 $('groups').innerHTML=names.map((a,i)=>'<button class="group" data-kind="tone" data-val="'+i+'" '+(!c[i]?'disabled':'')+'><span>'+a+'</span><div class="track"><i style="--color:'+colors[i]+';width:'+pct(c[i])+'"></i></div><b>'+pct(c[i])+'</b></button>').join('');
 $('ratings').innerHTML=[5,4,3,2,1].map(x=>{let v=base.filter(r=>r.r===x).length;return '<button class="rating" data-kind="star" data-val="'+x+'" aria-label="'+x+' stars, '+v+' reviews" '+(!v?'disabled':'')+'>'+x+'★ <b>'+v+'</b></button>'}).join('');
 const checkout=base.filter(r=>r.tags.includes('Checkout')),issues=checkout.filter(r=>r.r<=2).length,bad=base.filter(r=>r.r<=2).length;
@@ -63,6 +165,6 @@ $('action').onclick=()=>{if(!n)return reset();clearFilters();if(issues>=2){$('de
 results()
 }
 function jump(){$('heading').focus({preventScroll:true});$('reviews').scrollIntoView({block:'start'})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;const toggle=b.getAttribute('aria-pressed')==='true';clearFilters();if(!toggle){kind=b.dataset.kind;value=kind==='date'?b.dataset.val:Number(b.dataset.val);if(value===-1)$('sort').selectedIndex=1}results();jump()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;const toggle=b.getAttribute('aria-pressed')==='true';clearFilters();if(!toggle){kind=b.dataset.kind;value=kind==='date'||kind==='tag'?b.dataset.val:Number(b.dataset.val);if(value===-1)$('sort').selectedIndex=1}results();jump()});
 $('dept').onchange=$('month').onchange=()=>{clearFilters();draw()};$('reset').onclick=reset;$('search').oninput=$('sort').onchange=results;$('clear').onclick=()=>{clearFilters();results();$('search').focus()};document.querySelector('[href="#about"]').onclick=()=>$('about').open=true;draw();
 </script></body></html>
