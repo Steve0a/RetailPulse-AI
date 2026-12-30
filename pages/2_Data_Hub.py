@@ -161,7 +161,7 @@ def choose_store(stores, example=False):
             pins.append(dict(lat=lat, lon=lon, index=idx, name=store["title"],
                              address=store["address"], label=str(idx + 1)))
 
-    revision = "example" if example else st.session_state.get("store_revision", 0)
+    revision = "example" + "-".join(x["number"] for x in stores) if example else st.session_state.get("store_revision", 0)
     field = f"store_choice_{revision}"
     if pins:
         st.caption("Pick a blue dot or choose an address below. Check the address before loading reviews.")
@@ -212,73 +212,89 @@ def render_source_cards():
     if source == "Find a store":
         with st.container(border=True):
             st.markdown("### Which Walmart do you want to check?")
-            st.caption("Try the Kansas City area map for free. Searching Google Maps or fetching new reviews requires your own SerpAPI key.")
-            if not st.session_state.get("maps_results", (None, []))[1]:
+            from urllib.parse import urlencode
+            location = st.text_input("ZIP code, city or store number", placeholder="64152 or Kansas City, MO", max_chars=110).strip()
+            if location:
+                term = "Walmart near " + location
+                if location.startswith("#") or (location.isdigit() and len(location) < 5):
+                    term = "Walmart store #" + location.lstrip("#")
+                st.link_button("See stores on Google Maps ↗", "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": term}), type="primary")
+            st.caption("Choose a store in Google Maps and open Reviews. No API key needed. This does not change the sample dashboard.")
+            st.session_state.pop("example_location", None)
+            if not location or location in ("64133", "64138", "64055", "4553", "1094", "1014"):
+                st.markdown("#### Kansas City area map")
                 samples = [
-                    ("4553", "11601 E US Highway 40, Kansas City, MO", 39.04514, -94.44292),
-                    ("1094", "10300 E Highway 350, Raytown, MO", 38.9838, -94.4593),
-                    ("1014", "4000 S Bolger Rd, Independence, MO", 39.04622, -94.36633),
+                    ("4553", "11601 E US Highway 40, Kansas City, MO 64133", 39.04514, -94.44292),
+                    ("1094", "10300 E Highway 350, Raytown, MO 64138", 38.9838, -94.4593),
+                    ("1014", "4000 S Bolger Rd, Independence, MO 64055", 39.04622, -94.36633),
                 ]
                 locations = [dict(number=n, title="Walmart #" + n, address=a,
                                   gps=dict(latitude=y, longitude=x)) for n,a,y,x in samples]
+                if location:
+                    locations = [x for x in locations if location in (x["number"], x["address"][-5:])]
                 demo_store = choose_store(locations, example=True)
                 if demo_store:
+                    url = "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": "Walmart " + demo_store["address"]})
+                    st.link_button("Read this store’s reviews on Google Maps ↗", url)
                     st.session_state.example_location = demo_store
-                    st.button("Use this store in my search", on_click=use_example_store)
-            st.markdown("#### Search Google Maps")
-            st.caption("Enter a store number or a location. Confirm the address before fetching reviews.")
-            key = st.text_input("Your SerpAPI key", type="password", key="maps_key",
-                                help="Used by the app server for searches in this session. Never share your key publicly.")
-            st.link_button("Get a free SerpAPI key ↗", "https://serpapi.com/manage-api-key")
-            number = st.text_input("Store number", placeholder="e.g. 4553", max_chars=9, key="lookup_number")
-            region = st.text_input("City, state or province", placeholder="Kansas City, Missouri", max_chars=100, key="lookup_region")
-            country = st.text_input("Country", placeholder="United States", max_chars=64, key="lookup_country")
-            search = (number.strip(), region.strip(), country.strip())
-            if st.session_state.get('maps_results', (None, []))[1]:
-                if st.button('Back to the Kansas City map'):
-                    st.session_state.pop('maps_results', None)
-                    st.rerun()
-            if st.button("Find stores", type="primary"):
-                st.session_state.store_revision = st.session_state.get("store_revision", 0) + 1
-                st.session_state.pop("example_location", None)
-                st.session_state.pop("maps_results", None)
-                try:
-                    with st.spinner("Finding stores…"):
-                        stores = maps.find_stores(key, *search)
-                    st.session_state.maps_results = (search, stores)
-                except maps.SerpAPILoaderError as exc:
-                    st.error(str(exc))
-            previous, stores = st.session_state.get("maps_results", (None, []))
-            selected = None
-            if previous == search:
-                if stores:
-                    selected = choose_store(stores)
-                else:
-                    st.info("No Walmart found. Try adding a city or a postal code.")
-            with st.expander("Already have a Google Place ID?"):
-                manual = st.text_input("Place ID", max_chars=240).strip()
-            if selected and manual:
-                st.info("Clear the Place ID to use the selected location.")
-            if selected or manual:
-                limit = st.select_slider("Newest written reviews", options=[10, 25, 50, 100], value=25)
-                st.caption("One search for stores and up to three review requests. Only written reviews returned by Maps are included. Text analysis is intended for English.")
-                if st.button("Analyze reviews", type="primary", disabled=bool(selected and manual)):
-                    pid = selected["id"] if selected else manual
+            else:
+                st.caption("For other locations, use the Google Maps link above.")
+            with st.expander("Optional · Import reviews into RetailPulse with SerpAPI"):
+                if st.session_state.get("example_location"):
+                    st.button("Use the selected store", on_click=use_example_store)
+                st.caption("Enter a store number or a location. Confirm the address before fetching reviews.")
+                key = st.text_input("Your SerpAPI key", type="password", key="maps_key",
+                                    help="Used by the app server for searches in this session. Never share your key publicly.")
+                st.link_button("Get a free SerpAPI key ↗", "https://serpapi.com/manage-api-key")
+                number = st.text_input("Store number", placeholder="e.g. 4553", max_chars=9, key="lookup_number")
+                region = st.text_input("City, state or province", placeholder="Kansas City, Missouri", max_chars=100, key="lookup_region")
+                country = st.text_input("Country", placeholder="United States", max_chars=64, key="lookup_country")
+                search = (number.strip(), region.strip(), country.strip())
+                if st.session_state.get('maps_results', (None, []))[1]:
+                    if st.button('Back to the Kansas City map'):
+                        st.session_state.pop('maps_results', None)
+                        st.rerun()
+                if st.button("Find stores", type="primary"):
+                    st.session_state.store_revision = st.session_state.get("store_revision", 0) + 1
+                    st.session_state.pop("example_location", None)
+                    st.session_state.pop("maps_results", None)
                     try:
-                        with st.spinner("Retrieving written reviews…"):
-                            reviews = maps.fetch_google_maps_reviews(key, pid, limit)
-                        label = selected["address"] or selected["title"] if selected else "Google Maps"
-                        from html import escape
-                        if validate_reviews_df(reviews):
-                            st.error("The returned reviews lack usable dates or ratings. Try another location.")
-                            return
-                        validate_and_process_loaded_df(reviews, "Google Maps · " + escape(label),
-                            source_metadata={"mode": "serpapi", "place_id": pid,
-                                             "store_number": number if manual and number.isascii() and number.isdigit() else "", "requested_number": number, "max_reviews": limit})
-                        if st.session_state.get("source_metadata", {}).get("place_id") == pid and st.session_state.get("processed_reviews_df") is not None:
-                            st.switch_page("pages/3_Executive_Dashboard.py")
+                        with st.spinner("Finding stores…"):
+                            stores = maps.find_stores(key, *search)
+                        st.session_state.maps_results = (search, stores)
                     except maps.SerpAPILoaderError as exc:
                         st.error(str(exc))
+                previous, stores = st.session_state.get("maps_results", (None, []))
+                selected = None
+                if previous == search:
+                    if stores:
+                        selected = choose_store(stores)
+                    else:
+                        st.info("No Walmart found. Try adding a city or a postal code.")
+                with st.expander("Already have a Google Place ID?"):
+                    manual = st.text_input("Place ID", max_chars=240).strip()
+                if selected and manual:
+                    st.info("Clear the Place ID to use the selected location.")
+                if selected or manual:
+                    limit = st.select_slider("Newest written reviews", options=[10, 25, 50, 100], value=25)
+                    st.caption("One search for stores and up to three review requests. Only written reviews returned by Maps are included. Text analysis is intended for English.")
+                    if st.button("Analyze reviews", type="primary", disabled=bool(selected and manual)):
+                        pid = selected["id"] if selected else manual
+                        try:
+                            with st.spinner("Retrieving written reviews…"):
+                                reviews = maps.fetch_google_maps_reviews(key, pid, limit)
+                            label = selected["address"] or selected["title"] if selected else "Google Maps"
+                            from html import escape
+                            if validate_reviews_df(reviews):
+                                st.error("The returned reviews lack usable dates or ratings. Try another location.")
+                                return
+                            validate_and_process_loaded_df(reviews, "Google Maps · " + escape(label),
+                                source_metadata={"mode": "serpapi", "place_id": pid,
+                                                 "store_number": number if manual and number.isascii() and number.isdigit() else "", "requested_number": number, "max_reviews": limit})
+                            if st.session_state.get("source_metadata", {}).get("place_id") == pid and st.session_state.get("processed_reviews_df") is not None:
+                                st.switch_page("pages/3_Executive_Dashboard.py")
+                        except maps.SerpAPILoaderError as exc:
+                            st.error(str(exc))
 
     elif source == "Upload a CSV":
         with st.container(border=True):
