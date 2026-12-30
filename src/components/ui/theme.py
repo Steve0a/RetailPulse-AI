@@ -6,7 +6,7 @@ WALMART_BLUE = "#0053E2"
 WALMART_BLUE_DARK = "#0A2A66"
 WALMART_BLUE_SOFT = "#EAF2FF"
 WALMART_YELLOW = "#FFC220"
-WALMART_YELLOW_SOFT = "#FFF6D8"
+WALMART_YELLOW_SOFT = "#E7F1FF"
 SURFACE = "#FFFFFF"
 SURFACE_ALT = "#F7F9FC"
 TEXT = "#0F172A"
@@ -396,7 +396,7 @@ def _sidebar_css() -> str:
         color: #15803D !important;
     }
     .rp-readiness-chip.pending {
-        background: #FFF6D8;
+        background: #E7F1FF;
         color: #A16207 !important;
     }
     """
@@ -454,7 +454,7 @@ def _analytics_css() -> str:
         color: #15803D !important;
     }
     .rp-context-chip.pending {
-        background: #FFF6D8;
+        background: #E7F1FF;
         color: #A16207 !important;
     }
     .rp-context-chip.not-ready {
@@ -655,6 +655,41 @@ def _homepage_css() -> str:
 
 
 
+def _review_cards_css():
+    return """
+    .rp-page-header {margin: .75rem 0 1.1rem}
+    .rp-page-eyebrow {color:#0053e2;font-size:.77rem;font-weight:750;letter-spacing:.085em;text-transform:uppercase}
+    .rp-page-title {font-size:clamp(1.8rem,3.7vw,2.55rem);font-weight:760;letter-spacing:-.04em;line-height:1.2;color:#0a2a56}
+    .rp-store {font-weight:600;color:#164f9f;font-size:.91rem;text-decoration:none}
+    .rp-store:hover {text-decoration:underline}
+    .rp-kpi-card,.rp-step-card,.rp-summary-note,.rp-card-soft,.rp-progress-card,.rp-banner,
+    [class*="st-key-rpChart"] {
+        border:0!important;border-radius:18px;background:white;
+        padding:1.1rem;box-shadow:0 3px 16px #1738640c,0 1px 3px #17386409;
+        min-width:0;
+    }
+    .rp-kpi-header{display:flex;align-items:center;gap:.55rem;min-height:34px}
+    .rp-kpi-header:before,.rp-panel-title:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#0053e2;box-shadow:0 0 0 5px #e6f0ff;margin:0 6px;flex-shrink:0}
+    .rp-panel-title:before{margin-right:14px}
+    .rp-kpi-label{color:#3a5576;font-size:.91rem;font-weight:620}
+    .rp-kpi-value{font-size:clamp(1.55rem,2.5vw,2rem);font-weight:740;color:#102e55;font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+    .rp-kpi-subtext{color:#536883;font-size:.84rem}
+    .rp-summary-note,.rp-banner,.rp-info-notice{background:linear-gradient(110deg,#e5f0ff,#f9fcff);border:none;border-radius:16px}
+    .rp-readiness-chip.pending,.rp-context-chip.pending{background:#e7f1ff;color:#104a91!important}
+    .rp-sentiment-fill.neutral,.rp-metric-fill.tone-yellow{background:#7086a4}
+    @media (prefers-reduced-motion:no-preference) {
+        @keyframes rpArrive {from {opacity:.15;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes rpPulse {50%{box-shadow:0 0 0 6px #e1edff,0 0 15px #0053e255}}
+        .rp-kpi-card,.rp-step-card,.rp-summary-note,.rp-card-soft,.rp-progress-card,[class*="st-key-rpChart"] {
+            animation:rpArrive .36s ease-out;transition:transform .25s ease,box-shadow .25s ease
+        }
+        .rp-kpi-card:hover,.rp-step-card:hover,.rp-summary-note:hover,.rp-card-soft:hover,.rp-progress-card:hover,
+        [class*="st-key-rpChart"]:is(:hover,:focus-within){transform:translateY(-3px);box-shadow:0 9px 26px #0053e21a,0 0 0 1px #0053e221}
+        .rp-kpi-card:hover .rp-kpi-header:before,.rp-panel-title:hover:before{animation:rpPulse 1.7s ease 2}
+    }
+    """
+
+
 def apply_theme():
     css = "\n".join([
         _tokens_css(),
@@ -662,5 +697,6 @@ def apply_theme():
         _sidebar_css(),
         _analytics_css(),
         _homepage_css(),
+        _review_cards_css(),
     ])
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
