@@ -1,6 +1,7 @@
 """Shared interactive report panels for the eight Streamlit pages."""
 
 from html import escape
+from base64 import b64encode
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -207,6 +208,55 @@ def grouped(df, field):
     return result.rename_axis(field)
 
 
+# Inline paths keep the department key legible without loading an icon font.
+DEPARTMENT_ICONS = {
+    "Checkout": "M2 4h3l3 12h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+    "Grocery": "M12 8C2 2 1 15 7 21Q9 23 12 21Q15 23 17 21C23 15 22 2 12 8 M12 8q0-6 6-6-1 5-6 5M12 8l-3-5",
+    "Pharmacy": "M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+    "Electronics": "M3 4h18v13H3Z M12 17v4 M7 21h10",
+    "Pickup": "M3 7l9-4 9 4v11l-9 4-9-4Z M3 7l9 4 9-4 M12 11v11 M8 5l9 4v4",
+    "Sporting Goods": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14",
+    "Customer Service": "M3 15v-4a9 9 0 0 1 18 0v6q0 4-5 4h-4 M3 11h4v7H3Z M21 11h-4v7h4",
+    "Restrooms": "M8 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M3 14V9h7v5M5 12v9M8 12v9M19 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M16 9h3l3 7h-9ZM16 16v5M19 16v5",
+    "General Merchandise": "M4 8h16l1 13H3ZM8 11V6a4 4 0 0 1 8 0v5",
+}
+
+
+def department_bars(table, mode):
+    average = mode == "average"
+    mix = mode == "mix"
+    maximum = 5 if average else max(1, table["Reviews"].max())
+    body = []
+    if mix:
+        body.append('<div class="rplegend">' + ''.join(
+            f'<span><i style="background:{color}"></i>{tone}</span>'
+            for tone, color in TONES.items()) + '</div>')
+    for name, row in table.iterrows():
+        path = DEPARTMENT_ICONS.get(name, DEPARTMENT_ICONS["General Merchandise"])
+        n = int(row["Reviews"])
+        val = row["Avg. stars"] if average else n
+        value = ("—" if pd.isna(val) else f"{val:g}") if average else str(n)
+        tip = f"{n} review" + ("s" if n != 1 else "")
+        segments = []
+        if mix:
+            for tone, color in TONES.items():
+                count = int(row[tone])
+                tip += f" · {tone} {count}"
+                if count:
+                    segments.append(f'<i style="width:{100*count/maximum}%;background:{color}">{count}</i>')
+        elif pd.notna(val):
+            segments.append(f'<i style="width:{100*val/maximum}%;background:{BLUE}"></i>')
+            if average:
+                tip += f" · {value} out of 5"
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#1456ba" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'
+        icon = b64encode(svg.encode()).decode()
+        body.append(f'''<div class="rpdept" title="{tip}" aria-label="{escape(str(name))}, {tip}" role="img" tabindex="0">
+          <img alt="" width="18" height="18" src="data:image/svg+xml;base64,{icon}">
+          <span>{escape(str(name))}</span><div class="rprail">{''.join(segments)}</div><b>{value}</b>
+        </div>''')
+    st.html('<div class="rpdepartments">' + ''.join(body) + '</div>')
+
+
 def chart(df, title):
     field, mode = CHARTS[title]
     horizontal = field in GROUPS or field == "Feedback"
@@ -239,6 +289,9 @@ def chart(df, title):
             table = table.head(10)
         if table.empty:
             st.caption("No matching mentions in these reviews.")
+            return
+        if field == "Departments":
+            department_bars(table, mode)
             return
         labels = [escape(str(x)) for x in table.index]
         if field == MONTH:
@@ -309,7 +362,7 @@ def chart(df, title):
         bargap=0.43,
         showlegend=mode == "mix",
         legend=dict(orientation="h", y=1.04, yanchor="bottom"),
-        height=max(302, 54 * len(labels) + 76) if horizontal else 318,
+        height=max(232, 30 * len(labels) + 64) if horizontal else 228,
         font=dict(family="IBM Plex Sans, Arial, sans-serif", size=13, color="#405269"),
         margin=dict(l=10, r=40, b=16, t=26),
         dragmode=False,
@@ -418,7 +471,7 @@ def takeaway(df, page):
             if "long lines" in words and "self-checkout area was confusing" in words:
                 note = "Shoppers mentioned long lines and confusing self-checkout."
             return (
-                f"{len(low)} of {len(checkout)} reviews tagged Checkout gave one or two stars.",
+                f"{len(low)} of {len(checkout)} Checkout reviews gave 1–2 stars.",
                 note,
             )
     if len(rated):
@@ -507,92 +560,93 @@ def comments(df, page):
 
 
 def details(df, page):
-    with st.container(key="details"):
+    with st.container(key="details" if page == "Overview" else "finding"):
         lead, note = takeaway(df, page)
         st.html(
             f'<div class="rplead"><strong>{escape(lead)}</strong><div>{escape(note)}</div></div>'
         )
         if page == "Overview":
             comments(df, page)
-        with st.expander("View underlying data", icon=":material/table_chart:"):
-            tables = {
-                "Matching reviews": df[
-                    [
-                        "iso_date",
-                        "Stars",
-                        "review_text",
-                        "Feedback",
-                        "sentiment_score",
-                        "department_tags",
-                        "aspect_tags",
-                        "staff_mentions",
-                    ]
-                ].rename(
-                    columns={
-                        "iso_date": "Date",
-                        "review_text": "Comment",
-                        "Feedback": "How it reads",
-                        "sentiment_score": "Tone score",
-                        "department_tags": "Departments",
-                        "aspect_tags": "Topics",
-                        "staff_mentions": "Staff",
-                    }
-                )
-            }
-            field, mode = CHARTS.get(
-                st.session_state.get("chart_" + page), ("Date", "stars")
+
+
+def underlying(df, page):
+    with st.expander("View underlying data", icon=":material/table_chart:"):
+        tables = {
+            "Matching reviews": df[
+                [
+                    "iso_date",
+                    "Stars",
+                    "review_text",
+                    "Feedback",
+                    "sentiment_score",
+                    "department_tags",
+                    "aspect_tags",
+                    "staff_mentions",
+                ]
+            ].rename(
+                columns={
+                    "iso_date": "Date",
+                    "review_text": "Comment",
+                    "Feedback": "How it reads",
+                    "sentiment_score": "Tone score",
+                    "department_tags": "Departments",
+                    "aspect_tags": "Topics",
+                    "staff_mentions": "Staff",
+                }
             )
-            fields = [field] if field != "Date" else []
-            if page == "Feedback" and field != "Stars":
-                fields.append("Stars")
-            for f in fields:
-                table = grouped(df, f).reset_index()
-                if f == "Stars":
-                    table = table.drop(columns="Avg. stars")
-                if f == "Feedback":
-                    table = table.drop(columns=list(TONES))
-                tables["By " + f.lower()] = table
-            if page == "Departments":
-                complaints = (
-                    df[df.Feedback.eq("Negative")]
-                    .explode("department_tags")
-                    .explode("aspect_tags")
-                )
-                pairs = (
-                    complaints.groupby(["department_tags", "aspect_tags"])
-                    .size()
-                    .sort_values(ascending=False)
-                )
-                if len(pairs):
-                    tables["Topics in negative comments by department"] = (
-                        pairs.rename_axis(["Department", "Topic"]).reset_index(
-                            name="Reviews"
-                        )
+        }
+        field, mode = CHARTS.get(
+            st.session_state.get("chart_" + page), ("Date", "stars")
+        )
+        fields = [field] if field != "Date" else []
+        if page == "Feedback" and field != "Stars":
+            fields.append("Stars")
+        for f in fields:
+            table = grouped(df, f).reset_index()
+            if f == "Stars":
+                table = table.drop(columns="Avg. stars")
+            if f == "Feedback":
+                table = table.drop(columns=list(TONES))
+            tables["By " + f.lower()] = table
+        if page == "Departments":
+            complaints = (
+                df[df.Feedback.eq("Negative")]
+                .explode("department_tags")
+                .explode("aspect_tags")
+            )
+            pairs = (
+                complaints.groupby(["department_tags", "aspect_tags"])
+                .size()
+                .sort_values(ascending=False)
+            )
+            if len(pairs):
+                tables["Topics in negative comments by department"] = (
+                    pairs.rename_axis(["Department", "Topic"]).reset_index(
+                        name="Reviews"
                     )
-            if page in ("Topics", "Staff"):
-                tag = "Staff" if page == "Staff" else "Topics"
-                counts = (
-                    df.explode(GROUPS[tag])
-                    .groupby([GROUPS[tag], MONTH])
-                    .size()
-                    .unstack(fill_value=0)
                 )
-                if not counts.empty:
-                    if len(counts.columns) > 1:
-                        prior = counts.iloc[:, :-1].mean(axis=1)
-                        counts["Last month vs. earlier average (%)"] = (
-                            (counts.iloc[:, -1] / prior.where(prior > 0) - 1) * 100
-                        ).round(1)
-                    tables[tag + " by month"] = counts.rename_axis(tag).reset_index()
-            options = list(tables)
-            chosen = (
-                st.selectbox("Choose a table", options, index=1)
-                if len(options) > 1
-                else options[0]
+        if page in ("Topics", "Staff"):
+            tag = "Staff" if page == "Staff" else "Topics"
+            counts = (
+                df.explode(GROUPS[tag])
+                .groupby([GROUPS[tag], MONTH])
+                .size()
+                .unstack(fill_value=0)
             )
-            st.dataframe(tables[chosen], hide_index=True, width="stretch")
-
-
+            if not counts.empty:
+                if len(counts.columns) > 1:
+                    prior = counts.iloc[:, :-1].mean(axis=1)
+                    counts["Last month vs. earlier average (%)"] = (
+                        (counts.iloc[:, -1] / prior.where(prior > 0) - 1) * 100
+                    ).round(1)
+                tables[tag + " by month"] = counts.rename_axis(tag).reset_index()
+        options = list(tables)
+        chosen = (
+            st.selectbox("Choose a table", options, index=1)
+            if len(options) > 1
+            else options[0]
+        )
+        st.dataframe(tables[chosen], hide_index=True, width="stretch")
 def report(page, alerts=None):
     start(page)
     ensure_demo()
@@ -616,8 +670,18 @@ def report(page, alerts=None):
             metrics(df)
         if alerts:
             alerts(df)
+        elif page != "Overview":
+            with st.container(key="reportbody"):
+                charts(df, page)
+                details(df, page)
+            underlying(df, page)
         else:
-            charts(df, page)
-            details(df, page)
+            with st.container(key="reportbody"):
+                graph, context = st.columns([1.65, 1], gap="small")
+                with graph:
+                    charts(df, page)
+                with context:
+                    details(df, page)
+            underlying(df, page)
     if page == "Overview":
         about()
