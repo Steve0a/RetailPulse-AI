@@ -1,88 +1,27 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RetailPulse • Walmart review explorer</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walmart reviews | RetailPulse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.48 system-ui,sans-serif;color:#102749;background:#f5f8fc;--blue:#0053e2;--line:#dce4ef;--muted:#50637b;--gold:#ffc220;font-variant-numeric:tabular-nums}header{background:var(--blue);color:white}main,nav,footer{width:min(1120px,92%);margin:auto}nav,.flex,.tools,.brand,.actions{display:flex;align-items:center;gap:16px}nav{height:70px;gap:28px}a{color:var(--blue);text-underline-offset:4px}nav a{color:white;font-size:14px;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}.brand{font-size:23px;font-weight:770;letter-spacing:-.8px;gap:10px;margin-right:auto}svg{flex-shrink:0}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #a9bbd1;border-radius:8px;padding:9px 13px;font-size:14px;min-height:44px}button,select,summary{cursor:pointer}button{font-weight:620}button:hover,select:hover{background:#edf5ff}button[aria-pressed=true]{background:#e0edff;color:#003eae;box-shadow:0 0 0 2px var(--blue) inset}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #db8000;outline-offset:3px}header a:focus-visible{outline-color:gold}
-h1,h2,p{margin:0}h1{font-size:clamp(28px,3.4vw,41px);letter-spacing:-1.5px;line-height:1.15;margin:6px 0 9px}h2{font-size:20px;letter-spacing:-.5px}small,.sub,footer{font-size:14px;color:var(--muted)}.flex{justify-content:space-between;flex-wrap:wrap}.intro{margin:32px 0 23px}.eyebrow{font-size:12px;font-weight:750;letter-spacing:1.3px;color:#0746ab}.tools{flex-wrap:wrap;gap:9px}.tools label{font-size:12px;font-weight:600;display:grid;gap:4px}.tools{align-items:end}.reset{background:transparent;color:#0046c1;border:0;text-decoration:underline}.sheet{background:white;border-radius:16px;box-shadow:0 3px 14px #133d7b0a;overflow:hidden}.stats,.plots{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0}.stats div{padding:0 26px;border-left:1px solid var(--line)}.stats div:first-child{border:0}.stats b{display:block;font-size:34px;line-height:1.25;letter-spacing:-1px}.stats span{color:var(--muted);font-size:14px;font-weight:550}.plots{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:0}.plot{padding:23px 27px}.plot+.plot{border-left:1px solid var(--line)}.distribution{display:flex;height:28px;gap:3px;overflow:hidden;border-radius:5px;margin:24px 0 14px}.distribution i{background:var(--c)}.legend{display:flex;gap:4px}.legend button{border:0;flex:1;text-align:left;padding:10px}.legend b{display:block;font-size:21px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}.rating{display:grid;grid-template-columns:48px 1fr 22px;align-items:center;width:100%;border:none;gap:12px;padding:0 6px;min-height:39px;text-align:left}.rating i{height:11px;background:#eaf1fa;border-radius:3px;overflow:hidden}.rating em{display:block;height:100%;background:var(--blue)}.rating strong{text-align:right}.rating:first-of-type{margin-top:8px}.list{margin-top:26px}.list>.flex{margin-bottom:14px}.row{display:grid;grid-template-columns:105px 1fr 82px 112px;gap:16px;align-items:center;border-top:1px solid var(--line);padding:16px 22px;font-size:15px}.row:first-child{border:none}.row time{color:var(--muted);font-size:14px}.row small{display:block;margin-bottom:3px}.tag{font-size:14px;font-weight:600}.rows{max-height:none}.actions{gap:8px;flex-wrap:wrap}details{margin:25px 0;max-width:830px}summary{font-weight:650;color:#0045ba}details p{margin-top:10px}footer{padding:20px 0 38px;border-top:1px solid var(--line)}[hidden]{display:none!important}.empty{padding:24px}.empty button{margin-left:10px}.flag{font-size:13px;color:#824514;display:block;margin-top:4px}
-@media(max-width:850px){.plots{grid-template-columns:1fr}.plot+.plot{border:0;border-top:1px solid var(--line)}.stats div{padding:0 15px}.row{grid-template-columns:1fr auto auto;gap:7px}.row section{grid-column:1/-1;grid-row:2}.row time{font-size:13px}.intro{margin-top:22px}}
-@media(max-width:600px){nav{gap:15px;height:60px}nav a{font-size:13px}.brand{font-size:19px;gap:5px}.brand svg{width:25px}.stats{grid-template-columns:1fr 1fr;row-gap:18px;padding:18px 0}.stats b{font-size:28px}.stats div:nth-child(3){border:0}.plot,.row,.note{padding:16px}.legend button{padding:7px 3px;text-align:center;font-size:13px}.tools,.actions{width:100%;gap:6px}.actions input{min-width:0;width:52%;flex:1}.tools label{max-width:53%;min-width:0}.tools select{width:100%;padding:6px}.tools button{padding:5px}.intro{gap:12px}.dot{margin-right:3px}nav a.secondary{display:none}.rating{min-height:44px}.legend{gap:0}.tools label{flex:1}.legend button{min-width:0}}
-@media(prefers-reduced-motion:no-preference){button,.rating em{transition:background .15s,width .2s}html{scroll-behavior:smooth}}
-
-/* Review cards and motion */
-body{background:#f3f7fd}
-.intro{margin:25px 0 20px}
-.case{display:inline-flex;align-items:center;gap:9px;font-size:14px;text-decoration:none;font-weight:650;margin-top:8px}
-.case:after{content:'↗';transition:transform .2s}
-.case:hover:after{transform:translate(2px,-2px)}
-.deck{display:grid;gap:16px}
-.stats,.plots{padding:0;border:none;gap:16px}
-.stat,.plot,.insight,.rows{--glow:rgba(0,83,226,.13);background:white;border:none;border-radius:18px;box-shadow:0 3px 14px #133d7b09,0 1px 3px #133d7b08;position:relative}
-.stat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;text-align:left;padding:18px 20px;min-width:0;color:#102749}
-.stat span{font-size:14px;font-weight:600;color:#425671}
-.stats .stat b{grid-column:1/-1;margin-top:7px;font-size:32px}
-.stat .arrow{font-size:18px;color:#3164a4}
-.glyph{display:inline-grid;place-items:center;background:#eaf2ff;border-radius:12px;width:35px;height:35px;color:var(--blue);flex-shrink:0}
-.stat:nth-child(3) .glyph{background:#e1f7f0;color:#00775d}
-.stat:nth-child(4) .glyph{background:#ffeded;color:#b52840}
-.plot+.plot{border:0}
-.plot{min-width:0;padding:20px 24px}
-.plot h2{display:flex;align-items:center;gap:10px;margin-bottom:5px}
-.insight{display:flex;gap:15px;align-items:center;padding:20px 24px;background:linear-gradient(105deg,#e1efff,#fafdff 65%);color:#233e66}
-.insight .glyph{color:white;background:var(--blue);border-radius:14px;width:44px;height:44px}
-.insight strong{display:block;color:#103566;font-size:17px;margin-bottom:2px}
-.insight p{font-size:15px;flex:1}
-.insight a{background:var(--blue);color:white;padding:12px 18px;font-weight:650;font-size:14px;border-radius:24px;text-decoration:none;text-align:center}
-.insight a:hover{background:#003fb6}
-.rating em{background:linear-gradient(90deg,#0053e2,#398afa)}
-.rows article:hover{background:#f6faff}
-#reviews{scroll-margin-top:18px}
-#clearList{border:none;background:#e5efff;color:#0046ae}
-.stat:focus-visible,.insight a:focus-visible,.legend button:focus-visible,.rating:focus-visible{outline:3px solid #004ac9;outline-offset:3px}
-@media(prefers-reduced-motion:no-preference){
-@keyframes enterCard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes halo{0%,100%{box-shadow:0 0 0 0 #0053e231}60%{box-shadow:0 0 0 10px #0053e200}}
-@keyframes revealBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.deck,.rows{animation:enterCard .42s ease-out}
-.deck>.plots{animation:enterCard .44s .09s backwards}
-.insight{animation:enterCard .44s .17s backwards}
-.insight .glyph{animation:halo 2.6s ease-out 2}
-.stat,.plot,.insight,.glyph,.arrow,.insight a,.row{transition:transform .28s cubic-bezier(.22,.9,.35,1.25),box-shadow .28s,background-color .2s}
-.stat:is(:hover,:focus-visible),.plot:is(:hover,:focus-within),.insight:is(:hover,:focus-within){transform:translateY(-3px);box-shadow:0 10px 28px var(--glow),0 0 0 1px #0053e225;background-color:white}
-.stat:is(:hover,:focus-visible) .glyph,.plot:hover .glyph{transform:scale(1.08) rotate(-5deg);box-shadow:0 0 14px #0053e22b}
-.stat:hover .arrow{transform:translateY(3px)}
-.stat:active,.insight a:active{transform:scale(.98)}
-.deck.start .rating em,.deck.start .distribution{transform-origin:left;animation:revealBar .55s .15s both}
-}
-@media(max-width:940px){.stats{grid-template-columns:1fr 1fr}.stat{padding:15px}.insight{flex-wrap:wrap}.insight p{min-width:52%}}
-@media(max-width:600px){.stats,.plots,.deck{gap:11px}.stat{grid-template-columns:auto 1fr;gap:6px;padding:13px 10px}.stat span{font-size:13px;line-height:1.25}.stat .arrow{display:none}.stat .glyph{width:28px;height:30px;border-radius:9px}.stats .stat b{font-size:25px}.plot,.insight{padding:16px}.insight{align-items:flex-start;gap:11px}.insight a{width:100%}.case{font-size:13px}.plot h2{font-size:18px}.insight .glyph{width:35px;height:35px}.intro{margin:20px 0 16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-#finder{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 20px}#finder label{font-size:15px;font-weight:650}#finder button{background:var(--blue);color:white;border:0}#finder small{flex:1;min-width:230px;font-size:13px}#where{min-width:0;width:230px}@media(max-width:750px){#finder label{width:100%}#where{flex:1}#finder small{min-width:100%}}</style>
-<header><nav><div class="brand"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(0)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(60)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(120)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(180)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(240)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(300)"/></svg>RetailPulse</div><a href="https://retailpulse-steve.streamlit.app/" target="_blank" rel="noopener">Explore more ↗</a><a class="secondary" href="#reviews">Reviews</a><a href="#method" class="secondary">About</a><a class="secondary" href="https://github.com/Steve0a/RetailPulse-AI">GitHub ↗</a></nav></header>
-<main>
-<div class="intro flex"><div><div class="eyebrow">WALMART &nbsp; / &nbsp; INDEPENDENT DEMO</div><h1>What customers say</h1><p class="sub">10 sample reviews · Jan 14 – Apr 1, 2026</p><a class="case" href="https://retailpulse-steve.streamlit.app/Data_Hub" target="_blank" rel="noopener">Kansas City store map</a></div>
-<div class="tools"><label>Department<select id="dept"><option value="">All departments</option></select></label><label>Month<select id="month"><option value="">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option></select></label><button class="reset" id="reset">Reset</button></div></div>
-<form id="finder" action="https://www.google.com/maps/search/" target="_blank" rel="noopener">
-<label for="where">Find your Walmart</label><input type="hidden" name="api" value="1"><input id="where" type="search" required maxlength="110" placeholder="ZIP code, city or store #" aria-label="ZIP code, city or store number"><input type="hidden" id="mapsQuery" name="query"><button>Find stores ↗</button>
-<small>Opens Google Maps. Pick a store to read reviews. The sample below stays the same.</small></form>
-<div class="deck start"><div class="stats" id="stats" aria-live="polite"></div>
-<div class="plots" id="plots"><section class="plot"><h2><i class="glyph" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9h9A9 9 0 1 1 12 3 M16 2v6h6q-1-5-6-6"/></svg></i>How do customers feel?</h2><div class="sub">Choose a group to read those reviews.</div><div class="distribution" id="stack" aria-hidden="true"></div><div id="legend" class="legend"></div></section>
-<section class="plot"><h2><i class="glyph" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16 M8 15v-4 M13 15V5 M18 15V8"/></svg></i>How did they rate the store?</h2><div class="sub">Choose a star rating to read the comments.</div><div id="bars"></div></section></div>
-<aside class="insight"><i class="glyph" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l2.5 7L20 13l-7.5 2.5L10 22l-2.5-6.5L1 13l6.5-3z M19 2v6 M16 5h6"/></svg></i><p id="note"></p><a href="#reviews" id="checkout">Read checkout reviews ↓</a></aside></div>
-<section class="list" id="reviews"><div class="flex"><div><h2 id="count">Customer reviews</h2><p id="scope" class="sub" aria-live="polite"></p></div><div class="actions"><button id="clearList" hidden>Clear selection</button><input type="search" id="search" aria-label="Search review text" placeholder="Search reviews"><select aria-label="Sort reviews" id="sort"><option>Newest first</option><option>Lowest rating</option><option>Highest rating</option></select></div></div>
-<div id="rows" class="sheet rows"></div></section>
-<details id="method"><summary>About this project</summary>
-<p>Steve Oduro-Amoyaw built RetailPulse to help store teams see what shoppers liked, what went wrong and which comments to read first.</p>
-<p>These 10 sample reviews are for practice. The stars come from the reviewers. A computer estimates how they felt from their words, so it can miss a complaint. A review can mention more than one department.</p>
-<p>For a real store example, see <a href="https://github.com/Steve0a/Walmart-cx-analysis">198 reviews of Walmart #4553 in Kansas City, Missouri</a>. This independent project is not affiliated with Walmart.</p></details>
-</main><footer class="flex"><span>Steve Oduro-Amoyaw · Independent portfolio project · No Walmart affiliation</span><a href="https://github.com/Steve0a/RetailPulse-AI">View code ↗</a></footer>
+*{box-sizing:border-box}body{margin:0;color:#182534;background:#f8f9fa;font:15px/1.46 "IBM Plex Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;--blue:#004cbd;--rule:#dfe4e9;--gray:#536172}
+main,nav{width:min(1180px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--rule)}nav,.line,.brand,.tools,.item,.stat,.group{display:flex;align-items:center;gap:14px}nav{height:60px;gap:26px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}nav a{font-size:14px;font-weight:500;color:#374656}.brand{gap:8px;font-size:20px;letter-spacing:-.65px;color:#10335b;font-weight:700}.brand svg{background:#0053e2;padding:5px;border-radius:6px;width:31px;height:31px}.end{margin-left:auto}nav .app{color:white;background:#004fce;padding:8px 15px;border-radius:5px}
+h1,h2,p{margin:0}h1{font-size:27px;font-weight:600;letter-spacing:-.7px}h2{font-size:18px;letter-spacing:-.25px;font-weight:600}.line{justify-content:space-between;flex-wrap:wrap}.top{margin:23px 0 18px}.sub,small,time{font-size:14px;color:var(--gray)}.tools{gap:8px;flex-wrap:wrap}button,select,input{font:inherit;font-size:14px;background:white;color:inherit;border:1px solid #cdd4dc;padding:8px 11px;border-radius:5px;min-height:38px}button,summary,select{cursor:pointer}button:hover,select:hover{background:#f0f5fb}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #498bde;outline-offset:2px}.reset{background:transparent;color:var(--blue);border:none;font-weight:500}
+.box{background:#fff;border:1px solid var(--rule);border-radius:7px}.stats{display:grid;grid-template-columns:repeat(5,1fr);padding:16px 0}.stat{display:block;border:none;border-left:1px solid var(--rule);border-radius:0;text-align:left;padding:0 22px}.stat:first-child{border:0}.stat span{display:block;font-weight:500;color:var(--gray)}.stat strong{font-weight:600;font-size:28px;letter-spacing:-.7px;line-height:1.35}.stat small{margin-left:7px}.panels{display:grid;grid-template-columns:1.85fr 1fr;border-top:1px solid var(--rule)}.panel{padding:18px 22px 20px;min-width:0}.panel+.panel{border-left:1px solid var(--rule)}.plot{margin:24px 0 0 23px;height:165px;position:relative;display:flex;align-items:stretch;gap:3px;background:repeating-linear-gradient(to bottom,#e8ecf0 0 1px,transparent 1px 20%);border-bottom:1px solid #dce2ea}.axis{position:absolute;left:-21px;color:#697586;font-size:12px;transform:translateY(-50%)}.column{flex:1;padding:0;border:0;display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;background:transparent;border-radius:0;position:relative}.column i{width:min(51%,41px);background:#2464ca;border-radius:3px 3px 0 0}.column:hover i,.column[aria-pressed=true] i{background:#003785}.column span{position:absolute;bottom:-24px;font-size:12px;color:#515f71;white-space:nowrap}.column:hover:after,.column:focus-visible:after{content:attr(data-tip);position:absolute;top:-24px;background:#172b46;color:white;white-space:nowrap;font-size:12px;padding:3px 7px;border-radius:3px;z-index:1}.panel:first-child{padding-bottom:45px}.group{width:100%;gap:10px;border:none;padding:6px 3px;text-align:left;font-size:14px}.group span{width:67px}.track{height:9px;flex:1;background:#eef1f5}.track i{display:block;height:100%;background:var(--color)}.group b{width:40px;text-align:right;font-weight:600}.group:first-of-type{margin-top:13px}.group[aria-pressed=true],.stat[aria-pressed=true],.rating[aria-pressed=true]{background:#edf4ff;color:#0648a7}
+#ratings{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid #edf0f3;margin-top:12px;padding-top:12px}.rating{padding:4px 7px;min-height:33px;font-size:13px;border-color:#e1e5ea;flex:1;white-space:nowrap}.rating b{font-weight:500;color:#536172;margin-left:5px}.item{background:white;padding:13px 20px;border-top:1px solid var(--rule);border-radius:0 0 7px 7px;justify-content:space-between}.item strong{color:#12375e}.item button{white-space:nowrap;border:0;color:var(--blue);font-weight:600}
+#reviews{scroll-margin-top:15px;margin:23px 0 12px}#count{font-size:15px;color:var(--gray);font-weight:400}#search{width:210px}.row{display:grid;align-items:center;grid-template-columns:112px minmax(0,1fr) 160px 96px 115px;gap:14px;padding:13px 18px;border-top:1px solid #e9edf0}.row:first-child{border:0}.row:not(.cols):hover{background:#fbfcfe}.cols{color:#536172;background:#f3f5f7;font-size:13px;font-weight:500;padding-block:9px}.stars{color:#1456ba;letter-spacing:1px}.stars i{font-style:normal;color:#b5bfca}.dot{background:var(--color);border-radius:50%;display:inline-block;width:8px;height:8px;margin-right:8px}.hint{display:block;color:#75502a;font-size:13px;margin-top:3px}details{margin:22px 0 38px;color:#516072;max-width:760px}summary{color:#293c55;font-weight:500}details p{margin:9px 0}#action:empty{display:none} [hidden]{display:none!important}
+@media(max-width:940px){.row{grid-template-columns:90px 1fr 112px 86px 90px;gap:8px}.stat{padding:0 12px}.panels{grid-template-columns:1.45fr 1fr}.panel{padding-inline:14px}.stat small{display:none}}
+@media(max-width:760px){nav{gap:14px;height:55px}.brand{font-size:18px}.navlink{display:none}.top{margin-top:16px}.stats{grid-template-columns:repeat(6,1fr);row-gap:15px}.stat{grid-column:span 2}.stat:nth-child(-n+2){grid-column:span 3}.stat:nth-child(3){border:0}.stat strong{font-size:23px}.stat span{font-size:13px}.panels{display:block}.panel+.panel{border-left:none;border-top:1px solid var(--rule)}.plot{height:130px}.column:nth-of-type(even) span{display:none}.item{display:block;padding:14px}.item button{padding:3px 0}.cols{display:none}.row{grid-template-columns:1fr auto auto;padding:13px}.row p,.row small{grid-column:1/-1}.row p{grid-row:2}.row small{grid-row:3}.tools{width:100%}.tools select,.tools input{min-width:0;flex:1}.tools button{padding-inline:3px}#search{width:100px}.brand svg{width:28px;height:28px}nav .app{padding:7px 10px}h1{font-size:24px}button,select,input{min-height:42px}}
+@media(prefers-reduced-motion:no-preference){button,.column i{transition:background .14s}.track i{transition:width .2s}}
+</style></head>
+<body><header><nav><div class="brand"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(0)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(60)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(120)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(180)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(240)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(300)"/></svg>RetailPulse</div><a class="navlink" href="#reviews">Reviews</a><a class="navlink" href="#about">About</a><a class="end" href="https://github.com/Steve0a/RetailPulse-AI">GitHub ↗</a><a class="app" href="https://retailpulse-steve.streamlit.app/" target="_blank" rel="noopener">Full report ↗</a></nav></header>
+<main><div class="line top"><div><h1>Walmart customer reviews</h1><p class="sub">10 sample reviews &nbsp;·&nbsp; January 14 – April 1, 2026</p></div>
+<div class="tools"><select id="dept" aria-label="Department"><option value="">All departments</option></select><select id="month" aria-label="Month"><option value="">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option></select><button class="reset" id="reset">Reset</button></div></div>
+<section class="box"><div class="stats" id="stats"></div><div class="panels" id="panels"><div class="panel"><h2>Star ratings by review</h2><p class="sub">Select a bar to read that review.</p><div id="plot" class="plot"></div></div>
+<div class="panel"><h2>How do customers feel?</h2><p class="sub">Based on the words in each review</p><div id="groups"></div><div id="ratings"></div></div></div>
+<div class="item"><p id="finding"></p><button id="action"></button></div></section>
+<section class="line" id="reviews"><div><h2 tabindex="-1" id="heading">Customer comments <span id="count" aria-live="polite"></span></h2><small id="scope"></small></div><div class="tools"><button class="reset" id="clear" hidden>Clear</button><input type="search" placeholder="Search comments" id="search" aria-label="Search comments"><select id="sort" aria-label="Sort comments"><option>Newest first</option><option>Lowest rating</option><option>Highest rating</option></select></div></section>
+<div class="box" id="table"></div><details id="about"><summary>About this project</summary><p>RetailPulse is an independent demo with 10 sample Walmart reviews. The stars come from the reviewers. Software estimates how they felt from their words and can miss sarcasm or complaints. A department tag means a keyword matched, and one comment can cover several departments.</p><p>Open the full report to compare departments or upload your own CSV. This project is unaffiliated with Walmart. <a href="https://github.com/Steve0a/RetailPulse-AI">View the code on GitHub ↗</a></p></details></main>
 <script>
-const where=document.getElementById('where');
-where.oninput=()=>where.setCustomValidity('');
-document.getElementById('finder').onsubmit=e=>{
- const loc=where.value.trim();
- if(!loc){e.preventDefault();where.setCustomValidity('Enter a ZIP code, city or store number.');where.reportValidity();return}
- document.getElementById('mapsQuery').value=(/^#|^\d{1,4}$/.test(loc)?'Walmart store #':'Walmart near ')+loc.replace(/^#/,'');
-};
 const data=[{"q":"Store was clean and the staff at checkout were very friendly.","r":5,"d":"2026-01-14","s":0.7346,"a":"Checkout"},{"q":"Pickup order was late and nobody answered my question.","r":2,"d":"2026-01-18","s":0,"a":"Pickup"},{"q":"Prices were great, but shelves in grocery were half empty.","r":3,"d":"2026-02-02","s":0.09,"a":"Grocery"},{"q":"Pharmacy team helped me quickly and explained everything clearly.","r":5,"d":"2026-02-11","s":0.4019,"a":"Pharmacy"},{"q":"Long lines at checkout and messy restroom.","r":1,"d":"2026-02-25","s":-0.3612,"a":"Checkout"},{"q":"Electronics associate Marcus was helpful and patient.","r":5,"d":"2026-03-05","s":0.4215,"a":"Electronics"},{"q":"Could not find anyone to help in sporting goods.","r":2,"d":"2026-03-09","s":0.4019,"a":"Sporting goods"},{"q":"Good variety and fair prices. Store felt busy but organized.","r":4,"d":"2026-03-16","s":0.3818,"a":"General merchandise"},{"q":"Online pickup was smooth and fast.","r":5,"d":"2026-03-21","s":0,"a":"Pickup"},{"q":"Cashier seemed rude and the self-checkout area was confusing.","r":2,"d":"2026-04-01","s":-0.5994,"a":"Checkout"}];
 // Keep the original model tags, including reviews with multiple departments.
 for (const [i,r] of data.entries()) {
@@ -91,48 +30,39 @@ for (const [i,r] of data.entries()) {
   if(i===4)r.tags.push("Restrooms");
   if(i===8)r.tags.push("Checkout");
 }
-const el=id=>document.getElementById(id), labels=['Positive','Neutral','Negative'], colors=['#00846d','#7b8da6','#c94138'], mood=r=>r.s>=.05?0:r.s<=-.05?2:1;
-const dept=el('dept'),month=el('month'),query=el('search'),sorter=el('sort');
-const glyphs=["<i class=\"glyph\" aria-hidden=\"true\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v12H9l-5 4z M8 8h8 M8 12h5\"/></svg></i>","<i class=\"glyph\" aria-hidden=\"true\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2l3 6.4 7 .9-5.1 5 1.2 7-6.1-3.4-6.1 3.4 1.2-7L2 9.3l7-.9z\"/></svg></i>","<i class=\"glyph\" aria-hidden=\"true\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9h.1 M15 9h.1\"/></svg></i>","<i class=\"glyph\" aria-hidden=\"true\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3L2 21h20z M12 10v4 M12 17h.1\"/></svg></i>"];
-let sentiment=-1,stars=0;
-for(const a of [...new Set(data.flatMap(r=>r.tags))].sort())dept.add(new Option(a,a));
-const percent=(x,n)=>n?Math.round(x*100/n)+'%':'—';
-const dot=i=>'<span class="dot" style="--c:'+colors[i]+'"></span>';
-function clearList(){sentiment=-1;stars=0;query.value='';sorter.selectedIndex=0}
-function reset(){dept.value=month.value='';clearList();render()}
-function render(){
- const base=data.filter(r=>(!dept.value||r.tags.includes(dept.value))&&(!month.value||month.value===r.d.slice(5,7)));
- const n=base.length, low=base.filter(r=>r.r<=2), counts=labels.map((_,i)=>base.filter(r=>mood(r)===i).length);
- el('stats').innerHTML=[['Reviews',n],['Average rating',n?(base.reduce((a,r)=>a+r.r,0)/n).toFixed(1)+' / 5':'—'],['Positive reviews',percent(counts[0],n)],['1–2 star reviews',low.length]].map(([a,b],i)=>'<button class="stat" data-stat="'+i+'" aria-controls="reviews" title="'+['Read matching reviews','Sort by lowest rating','Read positive reviews','Read low ratings'][i]+'">'+glyphs[i]+'<span>'+a+'</span><span class="arrow" aria-hidden="true">↓</span><b>'+b+'</b></button>').join('');
- el('plots').hidden=!n;
- el('stack').innerHTML=counts.map((c,i)=>c?'<i style="--c:'+colors[i]+';flex:'+c+'"></i>':'').join('');
- el('legend').innerHTML=labels.map((l,i)=>'<button data-m="'+i+'" aria-pressed="'+(sentiment===i)+'" '+(!counts[i]?'disabled':'')+'>'+dot(i)+l+'<b>'+percent(counts[i],n)+'</b>'+counts[i]+(counts[i]===1?' review':' reviews')+'</button>').join('');
- el('bars').innerHTML=[5,4,3,2,1].map(k=>{const c=base.filter(r=>r.r===k).length;return '<button class="rating" aria-pressed="'+(stars===k)+'" aria-label="'+k+(k===1?' star, ':' stars, ')+c+(c===1?' review':' reviews')+'" data-k="'+k+'" '+(!c?'disabled':'')+'><span>'+k+' ★</span><i><em style="width:'+percent(c,n)+'"></em></i><strong>'+c+'</strong></button>'}).join('');
- const seen=base.filter(r=>r.tags.includes('Checkout')),issues=seen.filter(r=>r.r<=2).length;
- el('note').innerHTML=!n?'No reviews for this combination. Choose a different month or reset.':issues>=2?'<strong>Where to look first</strong> '+issues+' of '+seen.length+' reviews linked to checkout gave 1–2 stars. Were the lines long? Was help easy to find?':low.length?'<strong>Worth a closer look</strong> '+low.length+' of '+n+' reviews gave 1–2 stars. Read the comments before drawing conclusions.':'<strong>Sample check</strong> No ratings below three stars in this selection. The sample is too small to generalize.';
- el('checkout').hidden=issues<2;
- el('clearList').hidden=!(stars||sentiment>=0||query.value||sorter.selectedIndex);
- el('checkout').onclick=e=>{e.preventDefault();clearList();dept.value='Checkout';sorter.selectedIndex=1;render();el('reviews').scrollIntoView()};
- const list=base.filter(r=>(stars===-1?r.r<=2:stars===0||r.r===stars)&&(sentiment===-1||mood(r)===sentiment)&&r.q.toLowerCase().includes(query.value.toLowerCase().trim())).sort((a,b)=>sorter.selectedIndex===1?a.r-b.r:sorter.selectedIndex===2?b.r-a.r:b.d.localeCompare(a.d));
- el('count').textContent='Customer reviews ('+list.length+')';
- el('scope').textContent=[dept.value||'All departments',month.selectedOptions[0].text,labels[sentiment],stars===-1?'1–2 ★':stars?stars+' ★':''].filter(Boolean).join(' · ');
- el('rows').innerHTML=list.map(r=>'<article class="row"><time datetime="'+r.d+'">'+new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><section><small>'+r.tags.join(' · ')+'</small>'+r.q+(r.r<=2&&mood(r)===0?'<span class="flag">Worth reading · The words sound positive, but the rating is low.</span>':'')+'</section><b>'+r.r+' / 5</b><span class="tag">'+dot(mood(r))+labels[mood(r)]+'</span></article>').join('')||'<div class="empty">No matching reviews. <button id="clear">Reset filters</button></div>';
- if(el('clear'))el('clear').onclick=reset;
+
+const $=id=>document.getElementById(id),names=['Positive','Neutral','Negative'],colors=['#138365','#8797ac','#c14941'];
+const mood=r=>r.s>=.05?0:r.s<=-.05?2:1,date=r=>new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+for(const a of [...new Set(data.flatMap(r=>r.tags))].sort())$('dept').add(new Option(a,a));
+let base=[],kind='',value='';
+function clearFilters(){kind=value='';$('search').value='';$('sort').selectedIndex=0}
+function reset(){$('dept').value=$('month').value='';clearFilters();draw()}
+function results(){
+const filter=$('search').value.toLowerCase().trim(),sort=$('sort').selectedIndex;
+let list=base.filter(r=>(!kind||(kind==='tone'?mood(r)===value:kind==='star'?r.r===value:kind==='date'?r.d===value:r.r<=2))&&r.q.toLowerCase().includes(filter));
+list.sort((a,b)=>sort===1?a.r-b.r:sort===2?b.r-a.r:b.d.localeCompare(a.d));
+$('count').textContent='('+list.length+')';
+$('scope').textContent=[$('dept').selectedOptions[0].text,$('month').selectedOptions[0].text,kind==='tone'?names[value]:kind==='star'?value+' star'+(value===1?'':'s'):kind==='date'?value:kind?'1–2 stars':''].filter(Boolean).join(' · ');
+$('clear').hidden=!(kind||filter||sort);
+$('table').innerHTML=list.length?'<div class="row cols"><span>Date</span><span>Review</span><span>Department</span><span>Rating</span><span>How it reads</span></div>'+list.map(r=>'<div class="row"><time>'+date(r)+', 2026</time><p>'+r.q+(r.r<=2&&mood(r)===0?'<span class="hint">Check the wording. The rating is low, but the software read this as positive.</span>':'')+'</p><small>'+r.tags.join(' · ')+'</small><span class="stars" aria-label="'+r.r+' out of 5">'+'★'.repeat(r.r)+'<i>'+'★'.repeat(5-r.r)+'</i></span><span><i class="dot" style="--color:'+colors[mood(r)]+'"></i>'+names[mood(r)]+'</span></div>').join(''):'<div class="item">No matching reviews. <button id="again">Reset filters</button></div>';
+if($('again'))$('again').onclick=reset;
+document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(!!kind&&kind===b.dataset.kind&&String(value)===b.dataset.val)));
 }
-el('clearList').onclick=()=>{clearList();render();query.focus()};
-el('stats').onclick=e=>{
- const button=e.target.closest('button');if(!button)return;
- const i=Number(button.dataset.stat);clearList();
- if(i===1)sorter.selectedIndex=1;
- if(i===2)sentiment=0;
- if(i===3)stars=-1;
- render();
- el('count').tabIndex=-1;el('count').focus({preventScroll:true});
- el('reviews').scrollIntoView();
-};
-setTimeout(()=>document.querySelector('.deck').classList.remove('start'),850);
-el('plots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {m,k}=b.dataset;if(m!=null)sentiment=sentiment===+m?-1:+m;else stars=stars===+k?0:+k;render();document.querySelector('[data-'+(m!=null?'m':'k')+'="'+(m??k)+'"]').focus({preventScroll:true});if(el('reviews').getBoundingClientRect().top>innerHeight-130)el('reviews').scrollIntoView({block:'start'})};
-dept.onchange=month.onchange=()=>{clearList();render()};query.oninput=sorter.onchange=render;el('reset').onclick=reset;
-document.querySelector('[href="#method"]').onclick=()=>el('method').open=true;
-render();
-</script></html>
+function draw(){
+base=data.filter(r=>(!$('dept').value||r.tags.includes($('dept').value))&&(!$('month').value||r.d.slice(5,7)===$('month').value));
+const n=base.length,c=names.map((_,i)=>base.filter(r=>mood(r)===i).length),pct=x=>n?Math.round(100*x/n)+'%':'—';
+$('stats').innerHTML=['Reviews','Average rating',...names].map((k,i)=>'<button class="stat" data-kind="'+(i<2?'':'tone')+'" data-val="'+(i-2)+'" '+(!n?'disabled':'')+'><span>'+k+'</span><strong>'+(i===0?n:i===1?n?(base.reduce((v,r)=>v+r.r,0)/n).toFixed(1):'—':pct(c[i-2]))+'</strong><small>'+(i===0?'':i===1?'/ 5':c[i-2]+' of '+n)+'</small></button>').join('');
+$('panels').hidden=!n;
+$('plot').innerHTML=[5,4,3,2,1].map(x=>'<span class="axis" style="top:'+(5-x)*20+'%">'+x+'</span>').join('')+base.map(r=>'<button class="column" data-kind="date" data-val="'+r.d+'" data-tip="'+date(r)+' · '+r.r+'/5" aria-label="'+date(r)+', '+r.r+' out of 5"><i style="height:'+20*r.r+'%"></i><span>'+date(r)+'</span></button>').join('');
+$('groups').innerHTML=names.map((a,i)=>'<button class="group" data-kind="tone" data-val="'+i+'" '+(!c[i]?'disabled':'')+'><span>'+a+'</span><div class="track"><i style="--color:'+colors[i]+';width:'+pct(c[i])+'"></i></div><b>'+pct(c[i])+'</b></button>').join('');
+$('ratings').innerHTML=[5,4,3,2,1].map(x=>{let v=base.filter(r=>r.r===x).length;return '<button class="rating" data-kind="star" data-val="'+x+'" aria-label="'+x+' stars, '+v+' reviews" '+(!v?'disabled':'')+'>'+x+'★ <b>'+v+'</b></button>'}).join('');
+const checkout=base.filter(r=>r.tags.includes('Checkout')),issues=checkout.filter(r=>r.r<=2).length,bad=base.filter(r=>r.r<=2).length;
+$('finding').innerHTML=!n?'No reviews for this month and department.':issues>=2?'<strong>Checkout</strong> · '+issues+' of '+checkout.length+' comments linked to checkout gave 1–2 stars. Shoppers mentioned long lines and confusing self-checkout.':bad?'<strong>'+bad+' of '+n+'</strong> reviews gave one or two stars.':'All selected reviews gave at least three stars.';
+$('action').textContent=!n?'Reset filters':issues>=2?'Read checkout reviews ↓':bad?'Read low ratings ↓':'Read comments ↓';
+$('action').onclick=()=>{if(!n)return reset();clearFilters();if(issues>=2){$('dept').value='Checkout';$('sort').selectedIndex=1}else if(bad)kind='low';draw();jump()};
+results()
+}
+function jump(){$('heading').focus({preventScroll:true});$('reviews').scrollIntoView({block:'start'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;const toggle=b.getAttribute('aria-pressed')==='true';clearFilters();if(!toggle){kind=b.dataset.kind;value=kind==='date'?b.dataset.val:Number(b.dataset.val);if(value===-1)$('sort').selectedIndex=1}results();jump()});
+$('dept').onchange=$('month').onchange=()=>{clearFilters();draw()};$('reset').onclick=reset;$('search').oninput=$('sort').onchange=results;$('clear').onclick=()=>{clearFilters();results();$('search').focus()};document.querySelector('[href="#about"]').onclick=()=>$('about').open=true;draw();
+</script></body></html>

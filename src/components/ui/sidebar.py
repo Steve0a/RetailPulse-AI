@@ -11,7 +11,7 @@ NAV_ITEMS = [
     ("staff_mentions", "pages/7_Staff_Mentions.py", "Staff feedback", "👥"),
     ("trends", "pages/8_Trend_Monitor.py", "Trends", "📈"),
     ("alerts", "pages/9_Alert_System.py", "Alerts", "🔔"),
-    ("load_reviews", "pages/2_Data_Hub.py", "Find a store or upload reviews", "☁️"),
+    ("load_reviews", "pages/2_Data_Hub.py", "Upload reviews", "☁️"),
 ]
 
 

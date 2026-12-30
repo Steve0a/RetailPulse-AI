@@ -5,13 +5,6 @@ import streamlit as st
 from src.analysis import process_reviews
 from src.loaders.csv_loader import CSVUploadError, load_csv_reviews
 from src.loaders.demo_loader import load_demo_reviews
-from src.loaders import serpapi_loader as maps
-
-# Streamlit may keep the previous loader in memory during a rolling update.
-if not hasattr(maps, "STORE_COORDINATES"):
-    from importlib import reload
-    reload(maps)
-
 from src.utils.validators import validate_reviews_df
 from src.components.ui import (
     render_progress_steps,
@@ -126,191 +119,19 @@ def _last_updated_text() -> str:
         return "Recently updated"
 
 
-def render_progress_row():
-    render_progress_steps([
-        {"number": 1, "title": "Choose a review source", "subtitle": "Select where your reviews come from", "active": True},
-        {"number": 2, "title": "Load reviews", "subtitle": "Upload or fetch your reviews"},
-        {"number": 3, "title": "Process & analyze", "subtitle": "AI analyzes and prepares insights"},
-    ])
-
-
-def render_top_notice():
-    reviews_df = st.session_state.get("reviews_df")
-    if isinstance(reviews_df, pd.DataFrame) and not reviews_df.empty:
-        count = len(reviews_df)
-        label = f"{count} reviews loaded"
-        text = f"Current source: {st.session_state.get('data_source', 'Loaded')}"
-    else:
-        label = "No reviews loaded yet"
-        text = "Load reviews to get started"
-    render_info_notice(label, text)
-
-
-def choose_store(stores, example=False):
-    import math
-    import pydeck as pdk
-
-    pins = []
-    for idx, store in enumerate(stores):
-        coords = store.get("gps") or {}
-        try:
-            lat, lon = float(coords["latitude"]), float(coords["longitude"])
-        except (KeyError, TypeError, ValueError):
-            continue
-        if -85 <= lat <= 85 and -180 <= lon <= 180:
-            pins.append(dict(lat=lat, lon=lon, index=idx, name=store["title"],
-                             address=store["address"], label=str(idx + 1)))
-
-    revision = "example" + "-".join(x["number"] for x in stores) if example else st.session_state.get("store_revision", 0)
-    field = f"store_choice_{revision}"
-    if pins:
-        st.caption("Pick a blue dot or choose an address below. Check the address before loading reviews.")
-        ys = [p["lat"] for p in pins]
-        xs = [p["lon"] for p in pins]
-        span = max(max(xs)-min(xs), (max(ys)-min(ys))*2, 0.04)
-        view = pdk.ViewState(latitude=(min(ys)+max(ys))/2, longitude=(min(xs)+max(xs))/2,
-                             zoom=max(0, min(13, math.log2(148/span))))
-        dots = pdk.Layer("ScatterplotLayer", pins, id="stores", get_position="[lon, lat]",
-                         get_radius=1, radius_min_pixels=14, radius_max_pixels=14, get_fill_color=[0,83,226],
-                         pickable=True, auto_highlight=True, highlight_color=[0,48,145,240],
-                         stroked=True, get_line_color=[255,255,255], line_width_min_pixels=2)
-        numbers = pdk.Layer("TextLayer", pins, id="numbers", get_position="[lon, lat]",
-                            get_text="label", get_size=13, get_color=[255,255,255], pickable=False)
-        deck = pdk.Deck(layers=[dots, numbers], initial_view_state=view, map_style="light",
-                        map_provider="carto", tooltip={"text": "{name}\n{address}"})
-        event = st.pydeck_chart(deck, height=350, key=f"store_map_{revision}",
-                                on_select="rerun", selection_mode="single-object")
-        indices = event.selection.get("indices", {}).get("stores", [])
-        current = indices[0] if indices else None
-        if current != st.session_state.get(f"last_pin_{revision}"):
-            st.session_state[f"last_pin_{revision}"] = current
-            if isinstance(current, int) and 0 <= current < len(pins):
-                st.session_state[field] = pins[current]["index"]
-        st.caption("Map numbers match the list below. They are not Walmart store numbers.")
-    if len(pins) < len(stores):
-        st.caption("Some locations have no map coordinates. All matches are listed below.")
-    choice = st.selectbox("Store address", list(range(len(stores))), index=None, key=field,
-                          placeholder="Choose a store",
-                          format_func=lambda i: f"{i+1}. {stores[i]['title']} · {stores[i]['address'] or 'Address unavailable'}")
-    if choice is not None:
-        store = stores[choice]
-        st.text(store["title"] + " · " + (store["address"] or "Address unavailable"))
-        return store
-    return None
-
-
-def use_example_store():
-    location = st.session_state.example_location
-    st.session_state.lookup_number = location["number"]
-    st.session_state.lookup_region = location["address"]
-    st.session_state.lookup_country = "United States"
-    st.session_state.maps_results = (None, [])
-
-
 def render_source_cards():
-    source = st.radio("Review source", ["Find a store", "Upload a CSV", "Try sample reviews"], horizontal=True)
-    if source == "Find a store":
-        with st.container(border=True):
-            st.markdown("### Which Walmart do you want to check?")
-            from urllib.parse import urlencode
-            location = st.text_input("ZIP code, city or store number", placeholder="64152 or Kansas City, MO", max_chars=110).strip()
-            if location:
-                term = "Walmart near " + location
-                if location.startswith("#") or (location.isdigit() and len(location) < 5):
-                    term = "Walmart store #" + location.lstrip("#")
-                st.link_button("See stores on Google Maps ↗", "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": term}), type="primary")
-            st.caption("Choose a store in Google Maps and open Reviews. No API key needed. This does not change the sample dashboard.")
-            st.session_state.pop("example_location", None)
-            if not location or location in ("64133", "64138", "64055", "4553", "1094", "1014"):
-                st.markdown("#### Kansas City area map")
-                samples = [
-                    ("4553", "11601 E US Highway 40, Kansas City, MO 64133", 39.04514, -94.44292),
-                    ("1094", "10300 E Highway 350, Raytown, MO 64138", 38.9838, -94.4593),
-                    ("1014", "4000 S Bolger Rd, Independence, MO 64055", 39.04622, -94.36633),
-                ]
-                locations = [dict(number=n, title="Walmart #" + n, address=a,
-                                  gps=dict(latitude=y, longitude=x)) for n,a,y,x in samples]
-                if location:
-                    locations = [x for x in locations if location in (x["number"], x["address"][-5:])]
-                demo_store = choose_store(locations, example=True)
-                if demo_store:
-                    url = "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": "Walmart " + demo_store["address"]})
-                    st.link_button("Read this store’s reviews on Google Maps ↗", url)
-                    st.session_state.example_location = demo_store
-            else:
-                st.caption("For other locations, use the Google Maps link above.")
-            with st.expander("Optional · Import reviews into RetailPulse with SerpAPI"):
-                if st.session_state.get("example_location"):
-                    st.button("Use the selected store", on_click=use_example_store)
-                st.caption("Enter a store number or a location. Confirm the address before fetching reviews.")
-                key = st.text_input("Your SerpAPI key", type="password", key="maps_key",
-                                    help="Used by the app server for searches in this session. Never share your key publicly.")
-                st.link_button("Get a free SerpAPI key ↗", "https://serpapi.com/manage-api-key")
-                number = st.text_input("Store number", placeholder="e.g. 4553", max_chars=9, key="lookup_number")
-                region = st.text_input("City, state or province", placeholder="Kansas City, Missouri", max_chars=100, key="lookup_region")
-                country = st.text_input("Country", placeholder="United States", max_chars=64, key="lookup_country")
-                search = (number.strip(), region.strip(), country.strip())
-                if st.session_state.get('maps_results', (None, []))[1]:
-                    if st.button('Back to the Kansas City map'):
-                        st.session_state.pop('maps_results', None)
-                        st.rerun()
-                if st.button("Find stores", type="primary"):
-                    st.session_state.store_revision = st.session_state.get("store_revision", 0) + 1
-                    st.session_state.pop("example_location", None)
-                    st.session_state.pop("maps_results", None)
-                    try:
-                        with st.spinner("Finding stores…"):
-                            stores = maps.find_stores(key, *search)
-                        st.session_state.maps_results = (search, stores)
-                    except maps.SerpAPILoaderError as exc:
-                        st.error(str(exc))
-                previous, stores = st.session_state.get("maps_results", (None, []))
-                selected = None
-                if previous == search:
-                    if stores:
-                        selected = choose_store(stores)
-                    else:
-                        st.info("No Walmart found. Try adding a city or a postal code.")
-                with st.expander("Already have a Google Place ID?"):
-                    manual = st.text_input("Place ID", max_chars=240).strip()
-                if selected and manual:
-                    st.info("Clear the Place ID to use the selected location.")
-                if selected or manual:
-                    limit = st.select_slider("Newest written reviews", options=[10, 25, 50, 100], value=25)
-                    st.caption("One search for stores and up to three review requests. Only written reviews returned by Maps are included. Text analysis is intended for English.")
-                    if st.button("Analyze reviews", type="primary", disabled=bool(selected and manual)):
-                        pid = selected["id"] if selected else manual
-                        try:
-                            with st.spinner("Retrieving written reviews…"):
-                                reviews = maps.fetch_google_maps_reviews(key, pid, limit)
-                            label = selected["address"] or selected["title"] if selected else "Google Maps"
-                            from html import escape
-                            if validate_reviews_df(reviews):
-                                st.error("The returned reviews lack usable dates or ratings. Try another location.")
-                                return
-                            validate_and_process_loaded_df(reviews, "Google Maps · " + escape(label),
-                                source_metadata={"mode": "serpapi", "place_id": pid,
-                                                 "store_number": number if manual and number.isascii() and number.isdigit() else "", "requested_number": number, "max_reviews": limit})
-                            if st.session_state.get("source_metadata", {}).get("place_id") == pid and st.session_state.get("processed_reviews_df") is not None:
-                                st.switch_page("pages/3_Executive_Dashboard.py")
-                        except maps.SerpAPILoaderError as exc:
-                            st.error(str(exc))
-
-    elif source == "Upload a CSV":
+    source = st.radio("Review source", ["Upload a CSV", "Try sample reviews"], horizontal=True)
+    if source == "Upload a CSV":
         with st.container(border=True):
             st.markdown("### 📄 Upload CSV File")
-            st.write("Upload a CSV file containing your Walmart store reviews.")
+            st.write("Choose a CSV file with up to 10,000 reviews (5 MB).")
             st.info("Supports CSV format with review text, rating, date, and reviewer information.")
-            store_csv = st.text_input("Store number (optional)", max_chars=8, placeholder="Single store only", key="store_csv")
-            if store_csv and not (store_csv.isascii() and store_csv.isdigit()):
-                st.info("Enter digits only. This upload will otherwise have no store number.")
-                store_csv = ""
             uploaded_file = st.file_uploader("Upload Walmart review CSV", type=["csv"], label_visibility="collapsed")
             if uploaded_file is not None:
                 try:
                     with st.spinner("Loading review file..."):
                         df = load_csv_reviews(uploaded_file)
-                    validate_and_process_loaded_df(df, "CSV Upload", source_metadata={"mode": "csv", "file_name": uploaded_file.name, "store_number": store_csv})
+                    validate_and_process_loaded_df(df, "CSV Upload", source_metadata={"mode": "csv", "file_name": uploaded_file.name})
                 except CSVUploadError as exc:
                     if str(exc) == "FILE_TOO_LARGE":
                         st.error("The file is too large to upload. Please use a CSV under 5 MB.")
@@ -418,8 +239,8 @@ def main():
 
     render_page_header(
         "Customer reviews",
-        "Find or add reviews",
-        "Search for a Walmart, upload a file or explore the sample reviews.",
+        "Add your reviews",
+        "Upload a file with review text, star ratings and dates, or explore the 10 sample reviews.",
     )
     render_source_cards()
     st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
@@ -430,6 +251,6 @@ def main():
 if __name__ == "__main__":
     main()
     with st.expander("About this project"):
-        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.write("RetailPulse helps store teams understand what shoppers liked and what needs attention.")
         st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
-        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")
+        st.markdown("[Project code on GitHub](https://github.com/Steve0a/RetailPulse-AI)")

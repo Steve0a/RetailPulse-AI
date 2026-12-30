@@ -317,6 +317,6 @@ def main():
 if __name__ == "__main__":
     main()
     with st.expander("About this project"):
-        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.write("RetailPulse helps store teams understand what shoppers liked and what needs attention.")
         st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
-        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")
+        st.markdown("[Project code on GitHub](https://github.com/Steve0a/RetailPulse-AI)")

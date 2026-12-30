@@ -677,16 +677,16 @@ def _review_cards_css():
     .rp-summary-note,.rp-banner,.rp-info-notice{background:linear-gradient(110deg,#e5f0ff,#f9fcff);border:none;border-radius:16px}
     .rp-readiness-chip.pending,.rp-context-chip.pending{background:#e7f1ff;color:#104a91!important}
     .rp-sentiment-fill.neutral,.rp-metric-fill.tone-yellow{background:#7086a4}
-    @media (prefers-reduced-motion:no-preference) {
-        @keyframes rpArrive {from {opacity:.15;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes rpPulse {50%{box-shadow:0 0 0 6px #e1edff,0 0 15px #0053e255}}
-        .rp-kpi-card,.rp-step-card,.rp-summary-note,.rp-card-soft,.rp-progress-card,[class*="st-key-rpChart"] {
-            animation:rpArrive .36s ease-out;transition:transform .25s ease,box-shadow .25s ease
-        }
-        .rp-kpi-card:hover,.rp-step-card:hover,.rp-summary-note:hover,.rp-card-soft:hover,.rp-progress-card:hover,
-        [class*="st-key-rpChart"]:is(:hover,:focus-within){transform:translateY(-3px);box-shadow:0 9px 26px #0053e21a,0 0 0 1px #0053e221}
-        .rp-kpi-card:hover .rp-kpi-header:before,.rp-panel-title:hover:before{animation:rpPulse 1.7s ease 2}
-    }
+    .stApp{background:#fafafa}
+    .rp-kpi-card,.rp-step-card,.rp-summary-note,.rp-card-soft,.rp-progress-card,.rp-banner,[class*="st-key-rpChart"]{
+        border-radius:6px;box-shadow:none;background:white;border:1px solid #e2e5e9!important;padding:14px}
+    .rp-kpi-header:before,.rp-panel-title:before{display:none}
+    .rp-page-title{font-size:26px;letter-spacing:-.02em;font-weight:600;color:#182533}
+    .rp-kpi-value{font-size:26px;font-weight:600}
+    .rp-kpi-header{min-height:22px}
+    .rp-sidebar-brand{background:#0048bd;border-radius:6px;box-shadow:none}
+    .rp-kpi-label,.rp-panel-title{color:#314157}
+    .rp-summary-note,.rp-info-notice{background:#f5f7fa;border-radius:6px}
     """
 
 
