@@ -171,7 +171,7 @@ def choose_store(stores, example=False):
         view = pdk.ViewState(latitude=(min(ys)+max(ys))/2, longitude=(min(xs)+max(xs))/2,
                              zoom=max(0, min(13, math.log2(148/span))))
         dots = pdk.Layer("ScatterplotLayer", pins, id="stores", get_position="[lon, lat]",
-                         get_radius=13, radius_units="pixels", get_fill_color=[0,83,226],
+                         get_radius=1, radius_min_pixels=14, radius_max_pixels=14, get_fill_color=[0,83,226],
                          pickable=True, auto_highlight=True, highlight_color=[0,48,145,240],
                          stroked=True, get_line_color=[255,255,255], line_width_min_pixels=2)
         numbers = pdk.Layer("TextLayer", pins, id="numbers", get_position="[lon, lat]",
@@ -327,20 +327,20 @@ def render_review_summary():
     date_range = _get_date_range(reviews_df)
     avg_rating = _get_average_rating(reviews_df)
 
-    left, right = st.columns([1.45, 1], gap="large")
+    if not review_count:
+        return
+    left, right = st.tabs(["Your reviews", "Latest comments"])
     with left:
-        section_title("Your reviews")
-        k1, k2, k3, k4 = st.columns(4, gap="small")
+        st.caption(data_source)
+        k1, k2, k3 = st.columns(3, gap="small")
         with k1:
             render_kpi_card("Total Reviews", str(review_count), "Loaded into the app")
         with k2:
             render_kpi_card("Average Rating", avg_rating, "Across the current set")
         with k3:
             render_kpi_card("Date Range", date_range, "Review timeline")
-        with k4:
-            render_kpi_card("Data Source", data_source if review_count else "Not loaded", "Current review source")
         message = (
-            "The review set is loaded and the analysis is ready for the dashboard pages."
+            "Your reviews are ready. Choose a page from the menu to explore them."
             if isinstance(processed_df, pd.DataFrame) and not processed_df.empty
             else "No reviews loaded yet. Choose a source above to get started."
         )
