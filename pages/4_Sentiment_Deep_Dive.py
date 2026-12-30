@@ -291,6 +291,8 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     df = standardize_sentiment_columns(df)
     apply_theme()
@@ -300,14 +302,12 @@ def main():
         "Sentiment Analysis",
         "Deep dive into customer sentiment and emotional feedback.",
     )
-    render_context_strip()
     render_kpis(df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
     render_top_panels(df)
     st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
     render_bottom_panels(df)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
