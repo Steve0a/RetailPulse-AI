@@ -207,8 +207,8 @@ def render_list_card(title: str, items: list[tuple[str, int]], positive: bool = 
 
 def render_department_mentions(df: pd.DataFrame):
     dept_counts = (
-        df["department"].fillna("Unknown").astype(str).value_counts().head(5).to_dict()
-        if "department" in df.columns else {}
+        df["department_tags"].explode().dropna().value_counts().head(5).to_dict()
+        if "department_tags" in df.columns else {}
     )
     max_value = max(dept_counts.values()) if dept_counts else 1
     with open_panel("Top Departments by Mentions"):
@@ -217,7 +217,7 @@ def render_department_mentions(df: pd.DataFrame):
         else:
             for label, value in dept_counts.items():
                 progress = round(value / max_value, 2)
-                st.markdown(f"**{label}** — {value} mentions")
+                st.markdown(f"**{label}** · {value}")
                 st.progress(progress)
                 st.markdown("<div style='margin-bottom:0.5rem;'></div>", unsafe_allow_html=True)
 
@@ -247,8 +247,11 @@ def render_summary_and_lists(df: pd.DataFrame):
 
 def render_alert_banner(df: pd.DataFrame):
     aspects = get_top_aspects(df)
-    alert_text = f"High number of negative reviews related to {aspects['top_complaint_aspect']}."
-    info_banner("Key Alert", f"{alert_text} Review Alerts for more details.", "View Alerts")
+    topic = aspects["top_complaint_aspect"]
+    count = aspects["negative_aspects"].get(topic, 0)
+    if count:
+        st.caption(f"{topic} appears in {count} negative review{'s' if count != 1 else ''}. Read the comments before deciding what to change.")
+        st.page_link("pages/9_Alert_System.py", label="Review alerts")
 
 
 
@@ -261,9 +264,8 @@ def main():
     render_page_header(
         "Store overview",
         "Dashboard",
-        "Overview of customer feedback and key insights.",
+        "Independent Walmart demo · Sample reviews only" if st.session_state.get("data_source") == "Demo Walmart Data" else "Customer feedback from your current review set",
     )
-    render_context_strip()
     render_primary_kpis(df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
     render_mid_panels(df)
