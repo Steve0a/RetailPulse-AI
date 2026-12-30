@@ -425,7 +425,7 @@ def breakdown(df, page):
                         st.write(escape(summary).replace("[", "\\["))
             if page in ("Trends", "Topics", "Staff"):
                 exploded = df.explode(GROUPS[tag])
-                counts = pd.crosstab(exploded[GROUPS[tag]], exploded[MONTH])
+                counts = exploded.groupby([GROUPS[tag], MONTH]).size().unstack(fill_value=0)
                 if not counts.empty:
                     with st.expander(f"{tag} by month"):
                         counts.index.name = tag
