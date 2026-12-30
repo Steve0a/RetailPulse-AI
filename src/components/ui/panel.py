@@ -5,7 +5,7 @@ import streamlit as st
 
 def open_panel(title: str, subtitle: str | None = None):
     subtitle_html = f'<div class="rp-panel-subtitle">{subtitle}</div>' if subtitle else ''
-    panel = st.container()
+    panel = st.container(key="rpChart-" + "".join(c for c in title if c.isalnum()))
     with panel:
         st.markdown(
             f"""
