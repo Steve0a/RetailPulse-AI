@@ -298,6 +298,8 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     df = validate_and_prepare_dates(df)
 
@@ -308,7 +310,6 @@ def main():
         "Trends",
         "Track customer feedback trends over time and uncover patterns.",
     )
-    render_context_strip()
     render_kpis(df)
     render_topic_kpis(df)
     filtered_df = render_filter_row(df)
@@ -320,7 +321,6 @@ def main():
     st.markdown("<div style='height:0.45rem;'></div>", unsafe_allow_html=True)
     render_tables_and_insights(filtered_df)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
