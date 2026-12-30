@@ -5,7 +5,13 @@ import streamlit as st
 from src.analysis import process_reviews
 from src.loaders.csv_loader import CSVUploadError, load_csv_reviews
 from src.loaders.demo_loader import load_demo_reviews
-from src.loaders.serpapi_loader import SerpAPILoaderError, fetch_google_maps_reviews, find_stores
+from src.loaders import serpapi_loader as maps
+
+# Streamlit may keep the previous loader in memory during a rolling update.
+if not hasattr(maps, "find_stores"):
+    from importlib import reload
+    reload(maps)
+
 from src.utils.validators import validate_reviews_df
 from src.components.ui import (
     render_progress_steps,
@@ -185,9 +191,9 @@ def render_source_cards():
                 st.session_state.pop("maps_results", None)
                 try:
                     with st.spinner("Finding stores…"):
-                        stores = find_stores(key, *search)
+                        stores = maps.find_stores(key, *search)
                     st.session_state.maps_results = (search, stores)
-                except SerpAPILoaderError as exc:
+                except maps.SerpAPILoaderError as exc:
                     st.error(str(exc))
             previous, stores = st.session_state.get("maps_results", (None, []))
             selected = None
@@ -210,7 +216,7 @@ def render_source_cards():
                     pid = selected["id"] if selected else manual
                     try:
                         with st.spinner("Retrieving written reviews…"):
-                            reviews = fetch_google_maps_reviews(key, pid, limit)
+                            reviews = maps.fetch_google_maps_reviews(key, pid, limit)
                         label = selected["address"] or selected["title"] if selected else "Google Maps"
                         from html import escape
                         if validate_reviews_df(reviews):
@@ -221,7 +227,7 @@ def render_source_cards():
                                              "store_number": number if manual and number.isascii() and number.isdigit() else "", "requested_number": number, "max_reviews": limit})
                         if st.session_state.get("source_metadata", {}).get("place_id") == pid and st.session_state.get("processed_reviews_df") is not None:
                             st.switch_page("pages/3_Executive_Dashboard.py")
-                    except SerpAPILoaderError as exc:
+                    except maps.SerpAPILoaderError as exc:
                         st.error(str(exc))
 
     with col3:
