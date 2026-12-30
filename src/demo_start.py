@@ -2,7 +2,7 @@ import streamlit as st
 
 
 @st.cache_data(show_spinner=False)
-def demo():
+def demo(version):
     from src.loaders.demo_loader import load_demo_reviews
     from src.analysis import process_reviews
 
@@ -17,7 +17,7 @@ def ensure_demo():
         return
     try:
         with st.spinner("Preparing sample reviews…"):
-            reviews, results = demo()
+            reviews, results = demo("role-tags-v2")
     except Exception:
         st.warning("The sample analysis could not start. You can still explore the public dashboard.")
         st.link_button("Open review explorer", "https://steve0a.github.io/RetailPulse-AI/")
