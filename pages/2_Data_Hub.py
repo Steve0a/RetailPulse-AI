@@ -150,12 +150,16 @@ def render_source_cards():
             st.markdown("### 📄 Upload CSV File")
             st.write("Upload a CSV file containing your Walmart store reviews.")
             st.info("Supports CSV format with review text, rating, date, and reviewer information.")
+            store_csv = st.text_input("Store number (optional)", max_chars=8, placeholder="Single store only", key="store_csv")
+            if store_csv and not (store_csv.isascii() and store_csv.isdigit()):
+                st.info("Enter digits only. This upload will otherwise have no store number.")
+                store_csv = ""
             uploaded_file = st.file_uploader("Upload Walmart review CSV", type=["csv"], label_visibility="collapsed")
             if uploaded_file is not None:
                 try:
                     with st.spinner("Loading review file..."):
                         df = load_csv_reviews(uploaded_file)
-                    validate_and_process_loaded_df(df, "CSV Upload", source_metadata={"mode": "csv", "file_name": uploaded_file.name})
+                    validate_and_process_loaded_df(df, "CSV Upload", source_metadata={"mode": "csv", "file_name": uploaded_file.name, "store_number": store_csv})
                 except CSVUploadError as exc:
                     if str(exc) == "FILE_TOO_LARGE":
                         st.error("The file is too large to upload. Please use a CSV under 5 MB.")
@@ -173,11 +177,14 @@ def render_source_cards():
             st.success("Requires Google Maps Place ID and a SerpAPI key.")
             with st.form("serpapi_form"):
                 api_key = st.text_input("Your SerpAPI Key", type="password", placeholder="Paste your SerpAPI key")
+                store_maps = st.text_input("Store number (optional)", max_chars=8, key="store_maps")
                 place_id = st.text_input("Walmart Google Maps Place ID", placeholder="Paste the Walmart store Place ID")
                 max_reviews = st.slider("Maximum Walmart reviews to pull", min_value=10, max_value=100, value=50, step=10)
                 submitted = st.form_submit_button("Connect Google Maps", use_container_width=True)
             if submitted:
-                if not api_key.strip() or not place_id.strip():
+                if store_maps and not (store_maps.isascii() and store_maps.isdigit()):
+                    st.error("Use digits only for the store number.")
+                elif not api_key.strip() or not place_id.strip():
                     st.error("Please enter both your SerpAPI key and the Google Maps Place ID before continuing.")
                 else:
                     try:
@@ -186,7 +193,7 @@ def render_source_cards():
                         validate_and_process_loaded_df(
                             df,
                             "Walmart Google Reviews via SerpAPI",
-                            source_metadata={"mode": "serpapi", "place_id": place_id.strip(), "max_reviews": max_reviews},
+                            source_metadata={"mode": "serpapi", "store_number": store_maps, "place_id": place_id.strip(), "max_reviews": max_reviews},
                         )
                     except SerpAPILoaderError as exc:
                         if str(exc) == "REQUEST_TIMEOUT":
@@ -200,7 +207,7 @@ def render_source_cards():
         with st.container(border=True):
             st.markdown("### ⭐ Demo Mode")
             st.write("Load a sample Walmart review dataset to explore the app.")
-            st.warning("Perfect for exploring features with sample data.")
+            st.caption("10 sample reviews · No assigned store")
             if st.button("Load Demo Reviews", use_container_width=True, type="primary"):
                 try:
                     with st.spinner("Loading demo reviews..."):
