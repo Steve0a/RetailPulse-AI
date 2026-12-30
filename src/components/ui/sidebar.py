@@ -4,8 +4,6 @@ import pandas as pd
 import streamlit as st
 
 NAV_ITEMS = [
-    ("home", "app.py", "Home", "🏠"),
-    ("load_reviews", "pages/2_Data_Hub.py", "Load Reviews", "☁️"),
     ("dashboard", "pages/3_Executive_Dashboard.py", "Dashboard", "📊"),
     ("sentiment", "pages/4_Sentiment_Deep_Dive.py", "Sentiment", "😊"),
     ("customer_topics", "pages/6_Aspect_Insights.py", "Customer Topics", "🏷️"),
@@ -13,6 +11,7 @@ NAV_ITEMS = [
     ("staff_mentions", "pages/7_Staff_Mentions.py", "Staff Mentions", "👥"),
     ("trends", "pages/8_Trend_Monitor.py", "Trends", "📈"),
     ("alerts", "pages/9_Alert_System.py", "Alerts", "🔔"),
+    ("load_reviews", "pages/2_Data_Hub.py", "Analyze your data", "☁️"),
 ]
 
 
@@ -83,41 +82,13 @@ def render_app_sidebar(active_page: str):
 
         st.markdown('<div class="rp-sidebar-nav-wrap">', unsafe_allow_html=True)
         for key, page_path, label, icon in NAV_ITEMS:
-            st.page_link(page_path, label=label, icon=icon)
+            st.page_link(page_path, label=label)
         st.markdown("</div>", unsafe_allow_html=True)
 
-        status_class = "ready" if isinstance(processed_df, pd.DataFrame) and not processed_df.empty else "pending"
-        st.markdown(
-            f"""
-            <div class="rp-status-card rp-status-card-unified">
-                <div class="rp-status-title">Current Review Status</div>
-                <div class="rp-status-stat-row">
-                    <div class="rp-status-icon">✓</div>
-                    <div>
-                        <div class="rp-status-number">{reviews_loaded}</div>
-                        <div class="rp-status-label">Reviews Loaded</div>
-                    </div>
-                </div>
-                <div class="rp-status-stack">
-                    <div class="rp-status-item">
-                        <div class="rp-status-item-label">Current source</div>
-                        <div class="rp-status-item-value">{source_label}</div>
-                    </div>
-                    <div class="rp-status-item">
-                        <div class="rp-status-item-label">Analysis readiness</div>
-                        <div class="rp-readiness-chip {status_class}">{readiness_label}</div>
-                        <div class="rp-status-muted" style="margin-top:0.35rem;">{readiness_subtext}</div>
-                    </div>
-                    <div class="rp-status-item">
-                        <div class="rp-status-item-label">Last updated</div>
-                        <div class="rp-status-item-value">{_last_updated_text()}</div>
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if st.button("🗑️ Clear current review set", use_container_width=True, key=f"clear_reviews_{active_page}"):
-            clear_current_review_set()
-            st.rerun()
+        st.divider()
+        st.caption(f"{reviews_loaded} reviews · {source_label}")
+        if source_label != "Demo Walmart Data":
+            if st.button("Return to sample reviews", key=f"reset_{active_page}"):
+                clear_current_review_set()
+                st.switch_page("app.py")
+        st.page_link("https://steve0a.github.io/RetailPulse-AI/", label="Quick overview ↗")
