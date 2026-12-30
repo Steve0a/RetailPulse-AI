@@ -301,6 +301,8 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     summary_df = build_department_sentiment_table(df)
     if summary_df.empty:
@@ -314,7 +316,6 @@ def main():
         "Departments",
         "Analyze customer feedback and performance across all departments.",
     )
-    render_context_strip()
     render_kpis(df, summary_df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
     render_top_row(df, summary_df)
@@ -322,7 +323,6 @@ def main():
     render_bottom_row(df, summary_df)
     render_review_drilldown(df, summary_df)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
