@@ -253,6 +253,8 @@ def render_alert_banner(df: pd.DataFrame):
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     apply_theme()
     render_app_sidebar('dashboard')
