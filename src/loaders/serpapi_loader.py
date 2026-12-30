@@ -1,50 +1,85 @@
+"""Session-only Walmart searches. Never expose SerpAPI URLs in error messages."""
+import re
 import pandas as pd
 import requests
-
 from src.utils.validators import standardize_reviews_df
 
 SERPAPI_URL = "https://serpapi.com/search.json"
-REQUEST_TIMEOUT_SECONDS = 20
 
 
 class SerpAPILoaderError(Exception):
     pass
 
 
-def fetch_google_maps_reviews(api_key: str, place_id: str, max_reviews: int = 50) -> pd.DataFrame:
-    params = {
-        "engine": "google_maps_reviews",
-        "place_id": place_id,
-        "api_key": api_key,
-        "hl": "en",
-        "sort_by": "newestFirst",
-    }
-
+def _get(key, **params):
+    if not key.strip():
+        raise SerpAPILoaderError("Enter your SerpAPI key.")
     try:
-        response = requests.get(SERPAPI_URL, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
-        response.raise_for_status()
-        payload = response.json()
-    except requests.Timeout as exc:
-        raise SerpAPILoaderError("REQUEST_TIMEOUT") from exc
-    except requests.RequestException as exc:
-        raise SerpAPILoaderError("REQUEST_FAILED") from exc
-    except ValueError as exc:
-        raise SerpAPILoaderError("INVALID_RESPONSE") from exc
+        r = requests.get(SERPAPI_URL, params=dict(params, api_key=key.strip(), hl="en"),
+                         timeout=20, allow_redirects=False)
+        if r.status_code in (401, 403):
+            raise SerpAPILoaderError("Check your SerpAPI key and account permissions.")
+        if r.status_code == 429:
+            raise SerpAPILoaderError("Search limit reached. Check your SerpAPI allowance.")
+        r.raise_for_status()
+        result = r.json()
+    except (requests.RequestException, ValueError):
+        raise SerpAPILoaderError("Search failed. Check your connection and try again.") from None
+    if not isinstance(result, dict) or result.get("error"):
+        raise SerpAPILoaderError("No usable result. Check the location, key and remaining searches.")
+    return result
 
-    reviews = payload.get("reviews", []) or payload.get("reviews_results", [])
-    rows = []
 
-    for review in reviews[:max_reviews]:
-        user_info = review.get("user") or {}
-        rows.append(
-            {
-                "review_text": review.get("snippet") or review.get("extracted_snippet") or review.get("text") or "",
-                "rating": review.get("rating"),
-                "iso_date": review.get("iso_date") or review.get("date"),
-                "reviewer_name": user_info.get("name") or review.get("user_name") or "Anonymous",
-                "source": "Google Maps via SerpAPI",
-            }
-        )
+def find_stores(key, number="", region="", country=""):
+    number = number.strip().lstrip("#")
+    if number and not re.fullmatch("[0-9]{1,8}", number):
+        raise SerpAPILoaderError("Use digits for the store number.")
+    if not any((number, region.strip(), country.strip())):
+        raise SerpAPILoaderError("Enter a store number or location.")
+    query = " ".join(filter(None, ["Walmart", "store #" + number if number else "",
+                                  region.strip(), country.strip()]))
+    result = _get(key, engine="google_maps", type="search", q=query)
+    matches = {}
+    for item in [result.get("place_results")] + (result.get("local_results") or []):
+        if not isinstance(item, dict):
+            continue
+        title = item.get("title") or ""
+        pid = item.get("place_id") or item.get("data_id")
+        if not pid or not re.search(r"wal[ -]?mart", title, re.I):
+            continue
+        matches[pid] = {"id": pid, "title": title, "address": item.get("address") or "",
+                        "number": number}
+    return list(matches.values())
 
-    df = pd.DataFrame(rows)
-    return standardize_reviews_df(df, default_source="Google Maps via SerpAPI")
+
+def fetch_google_maps_reviews(api_key: str, place_id: str, max_reviews: int = 50) -> pd.DataFrame:
+    limit = min(100, max(1, int(max_reviews)))
+    field = "data_id" if place_id.startswith("0x") else "place_id"
+    params = {field: place_id, "engine": "google_maps_reviews", "sort_by": "newestFirst"}
+    seen, tokens, rows = set(), set(), []
+    for page in range(3):
+        payload = _get(api_key, **params, num=min(60, limit - len(rows)))
+        for item in payload.get("reviews") or payload.get("reviews_results") or []:
+            snippet = item.get("snippet") or item.get("text") or ""
+            if not snippet:
+                extracted = item.get("extracted_snippet") or {}
+                snippet = extracted.get("original", "") if isinstance(extracted, dict) else extracted
+            if not isinstance(snippet, str) or not snippet.strip():
+                continue
+            date = item.get("iso_date") or item.get("iso_date_of_last_edit")
+            uid = item.get("review_id") or (date, snippet, item.get("rating"))
+            if uid in seen:
+                continue
+            seen.add(uid)
+            rows.append(dict(review_text=snippet, rating=item.get("rating"), iso_date=date,
+                             reviewer_name="Anonymous", source="Google Maps via SerpAPI"))
+            if len(rows) >= limit:
+                break
+        token = (payload.get("serpapi_pagination") or {}).get("next_page_token")
+        if len(rows) >= limit or not token or token in tokens:
+            break
+        tokens.add(token)
+        params["next_page_token"] = token
+    if not rows:
+        raise SerpAPILoaderError("No written reviews found for this location.")
+    return standardize_reviews_df(pd.DataFrame(rows), default_source="Google Maps via SerpAPI")
