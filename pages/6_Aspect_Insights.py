@@ -286,6 +286,8 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     summary_df = build_aspect_sentiment_table(df)
     if summary_df.empty:
@@ -299,7 +301,6 @@ def main():
         "Customer Topics",
         "Discover what customers are talking about and the key themes in their reviews.",
     )
-    render_context_strip()
     render_kpis(summary_df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
     render_top_row(summary_df, df)
@@ -307,7 +308,6 @@ def main():
     render_bottom_row(summary_df, df)
     render_review_drilldown(df, summary_df)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
