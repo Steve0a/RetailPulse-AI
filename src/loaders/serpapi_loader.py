@@ -4,6 +4,7 @@ import pandas as pd
 import requests
 from src.utils.validators import standardize_reviews_df
 
+STORE_COORDINATES = True
 SERPAPI_URL = "https://serpapi.com/search.json"
 
 
@@ -48,7 +49,7 @@ def find_stores(key, number="", region="", country=""):
         if not pid or not re.search(r"wal[ -]?mart", title, re.I):
             continue
         matches[pid] = {"id": pid, "title": title, "address": item.get("address") or "",
-                        "number": number}
+                        "number": number, "gps": item.get("gps_coordinates") or {}}
     return list(matches.values())
 
 

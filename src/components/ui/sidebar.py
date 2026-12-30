@@ -5,13 +5,13 @@ import streamlit as st
 
 NAV_ITEMS = [
     ("dashboard", "pages/3_Executive_Dashboard.py", "Dashboard", "📊"),
-    ("sentiment", "pages/4_Sentiment_Deep_Dive.py", "Sentiment", "😊"),
-    ("customer_topics", "pages/6_Aspect_Insights.py", "Customer Topics", "🏷️"),
+    ("sentiment", "pages/4_Sentiment_Deep_Dive.py", "How customers feel", "😊"),
+    ("customer_topics", "pages/6_Aspect_Insights.py", "What people talk about", "🏷️"),
     ("departments", "pages/5_Department_Insights.py", "Departments", "🛒"),
-    ("staff_mentions", "pages/7_Staff_Mentions.py", "Staff Mentions", "👥"),
+    ("staff_mentions", "pages/7_Staff_Mentions.py", "Staff feedback", "👥"),
     ("trends", "pages/8_Trend_Monitor.py", "Trends", "📈"),
     ("alerts", "pages/9_Alert_System.py", "Alerts", "🔔"),
-    ("load_reviews", "pages/2_Data_Hub.py", "Analyze your data", "☁️"),
+    ("load_reviews", "pages/2_Data_Hub.py", "Find a store or upload reviews", "☁️"),
 ]
 
 
@@ -72,7 +72,7 @@ def render_app_sidebar(active_page: str):
                     <div class="rp-brand-mark">✳</div>
                     <div>
                         <div class="rp-brand-title">RetailPulse AI</div>
-                        <div class="rp-brand-subtitle">Walmart CX Intelligence</div>
+                        <div class="rp-brand-subtitle">Walmart customer reviews</div>
                     </div>
                 </div>
             </div>

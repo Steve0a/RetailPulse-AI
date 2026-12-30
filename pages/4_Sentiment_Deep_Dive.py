@@ -16,7 +16,7 @@ from src.components.ui import (
         section_title,
 )
 
-st.set_page_config(page_title="Sentiment Deep Dive | RetailPulse AI", page_icon="💬", layout="wide")
+st.set_page_config(page_title="How customers feel | RetailPulse AI", page_icon="💬", layout="wide")
 
 WALMART_BLUE = "#0053E2"
 WALMART_GREEN = "#16A34A"
@@ -27,8 +27,8 @@ DISPLAY_COLUMN_NAMES = {
     "review_text": "Customer Comment",
     "iso_date": "Review Date",
     "rating": "Star Rating",
-    "sentiment_label": "Sentiment",
-    "sentiment_score": "Sentiment Score",
+    "sentiment_label": "How customers feel",
+    "sentiment_score": "Tone score",
 }
 
 
@@ -162,13 +162,13 @@ def render_kpis(df: pd.DataFrame):
 
     cols = st.columns(5, gap="medium")
     with cols[0]:
-        render_kpi_card("Overall Sentiment Score", f"{average_sentiment_score}", "Out of 1 (VADER Compound)")
+        render_kpi_card("Average tone", f"{average_sentiment_score}", "−1 is negative, +1 is positive")
     with cols[1]:
-        render_kpi_card("Positive Sentiment", f"{round((positive_reviews/total_reviews)*100) if total_reviews else 0}%", f"{positive_reviews} reviews")
+        render_kpi_card("Positive reviews", f"{round((positive_reviews/total_reviews)*100) if total_reviews else 0}%", f"{positive_reviews} reviews")
     with cols[2]:
-        render_kpi_card("Neutral Sentiment", f"{round((neutral_reviews/total_reviews)*100) if total_reviews else 0}%", f"{neutral_reviews} reviews")
+        render_kpi_card("Neutral reviews", f"{round((neutral_reviews/total_reviews)*100) if total_reviews else 0}%", f"{neutral_reviews} reviews")
     with cols[3]:
-        render_kpi_card("Negative Sentiment", f"{round((negative_reviews/total_reviews)*100) if total_reviews else 0}%", f"{negative_reviews} reviews")
+        render_kpi_card("Negative reviews", f"{round((negative_reviews/total_reviews)*100) if total_reviews else 0}%", f"{negative_reviews} reviews")
     with cols[4]:
         render_kpi_card("Average Rating", f"{average_rating}", "Out of 5")
 
@@ -181,14 +181,14 @@ def render_top_panels(df: pd.DataFrame):
     col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
-        # section_title("Sentiment Distribution")
-        with open_panel("Sentiment Distribution"):
+        # section_title("How do customers feel?")
+        with open_panel("How do customers feel?"):
             st.plotly_chart(build_sentiment_distribution_chart(df), use_container_width=True, config={"displayModeBar": False})
             st.info("Most customers had positive experiences. Keep up the great work!")
 
     with col2:
-        # section_title("Sentiment Over Time")
-        with open_panel("Sentiment Over Time"):
+        # section_title("How feelings changed")
+        with open_panel("How feelings changed"):
             st.plotly_chart(time_chart, use_container_width=True, config={"displayModeBar": False})
             if not time_df.empty:
                 best_row = time_df.loc[time_df["sentiment_score"].idxmax()]
@@ -199,8 +199,8 @@ def render_top_panels(df: pd.DataFrame):
                 c3.metric("Trend", "Improving" if best_row["sentiment_score"] >= worst_row["sentiment_score"] else "Mixed")
 
     with col3:
-        # section_title("Sentiment by Rating")
-        with open_panel("Sentiment by Rating"):
+        # section_title("Do the words match the stars?")
+        with open_panel("Do the words match the stars?"):
             if not rating_view.empty:
                 for rating, row in rating_view.iterrows():
                     total = int(row.sum()) if row.sum() else 1
@@ -221,7 +221,7 @@ def render_top_panels(df: pd.DataFrame):
                         """,
                         unsafe_allow_html=True,
                     )
-            st.info("Higher ratings are strongly associated with positive sentiment.")
+            st.info("A high rating can still come with a complaint. Read the full review.")
 
 
 
@@ -235,18 +235,18 @@ def render_bottom_panels(df: pd.DataFrame):
     col1, col2, col3, col4 = st.columns(4, gap="large")
 
     with col1:
-        # section_title("Sentiment by Department")
-        with open_panel("Sentiment by Department"):
+        # section_title("How shoppers feel by department")
+        with open_panel("How shoppers feel by department"):
             if not department_table.empty:
                 show_df = department_table[["department", "Positive %", "Neutral %", "Negative %", "Score"]].rename(
                     columns={"department": "Department"}
                 )
                 st.dataframe(show_df, use_container_width=True, hide_index=True)
-            st.page_link("pages/5_Department_Insights.py", label="View Department Insights", icon="➡️")
+            st.page_link("pages/5_Department_Insights.py", label="Compare departments", icon="➡️")
 
     with col2:
-        # section_title("Top Positive Words")
-        with open_panel("Top Positive Words"):
+        # section_title("Words in positive reviews")
+        with open_panel("Words in positive reviews"):
             for word, count in positive_words.items():
                 st.markdown(
                     f"<div style='display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid #F1F5F9;'><span style='font-weight:600;color:#0A2A66;'>{word}</span><span style='background:#DCFCE7;color:#15803D;padding:0.22rem 0.55rem;border-radius:999px;font-weight:700;'>{count}</span></div>",
@@ -255,8 +255,8 @@ def render_bottom_panels(df: pd.DataFrame):
             st.page_link("pages/6_Aspect_Insights.py", label="View All Positive Words", icon="➡️")
 
     with col3:
-        # section_title("Top Negative Words")
-        with open_panel("Top Negative Words"):
+        # section_title("Words in negative reviews")
+        with open_panel("Words in negative reviews"):
             for word, count in negative_words.items():
                 st.markdown(
                     f"<div style='display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid #F1F5F9;'><span style='font-weight:600;color:#0A2A66;'>{word}</span><span style='background:#FEE2E2;color:#DC2626;padding:0.22rem 0.55rem;border-radius:999px;font-weight:700;'>{count}</span></div>",
@@ -265,15 +265,13 @@ def render_bottom_panels(df: pd.DataFrame):
             st.page_link("pages/6_Aspect_Insights.py", label="View All Negative Words", icon="➡️")
 
     with col4:
-        # section_title("Sentiment Insights")
-        with open_panel("Sentiment Insights"):
+        # section_title("What the reviews tell us")
+        with open_panel("What the reviews tell us"):
             st.markdown(
                 f"""
                 <div style="display:grid;gap:0.9rem;color:#475569;line-height:1.6;">
-                    <div>🟢 Positive sentiment remains the strongest part of the review mix.</div>
-                    <div>🟡 Neutral sentiment is stable across the current review set.</div>
-                    <div>🔴 Negative sentiment is mostly linked to wait time and stock availability patterns.</div>
-                    <div>📈 Current average sentiment score: <strong>{avg_sentiment}</strong>.</div>
+                    <div>Of {len(df)} reviews, {int((df['sentiment_label'] == 'Positive').sum())} sound positive and {int((df['sentiment_label'] == 'Negative').sum())} sound negative.</div>
+                    <div>Read the comments too. The words and star ratings can tell different stories.</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -283,7 +281,7 @@ def render_bottom_panels(df: pd.DataFrame):
 
 def render_footer_banner():
     info_banner(
-        "AI-Powered Sentiment Analysis",
+        "AI-Powered How customers feel",
         "We use advanced NLP and VADER sentiment scoring to understand customer emotions and provide actionable insights.",
         "Learn More About Sentiment",
     )
@@ -298,9 +296,9 @@ def main():
     apply_theme()
     render_app_sidebar('sentiment')
     render_page_header(
-        "Store review sentiment",
-        "Sentiment Analysis",
-        "Deep dive into customer sentiment and emotional feedback.",
+        "Customer reviews",
+        "How do customers feel?",
+        "Compare what people wrote with the stars they gave.",
     )
     render_kpis(df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
@@ -312,3 +310,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

@@ -166,23 +166,23 @@ def render_mid_panels(df: pd.DataFrame):
     col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
-        with open_panel("Sentiment Distribution"):
+        with open_panel("How do customers feel?"):
             st.plotly_chart(build_sentiment_chart(df), use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="View Sentiment Deep Dive", icon="➡️")
+            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="Read more about how customers feel", icon="➡️")
 
     with col2:
-        with open_panel("Rating Distribution"):
+        with open_panel("How many stars did shoppers give?"):
             st.plotly_chart(build_rating_chart(df), use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="View Full Rating Analysis", icon="➡️")
+            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="Compare stars and comments", icon="➡️")
 
     with col3:
-        with open_panel("Reviews Over Time"):
+        with open_panel("Reviews over time"):
             st.plotly_chart(build_volume_chart(df), use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/8_Trend_Monitor.py", label="View Trend Monitor", icon="➡️")
+            st.page_link("pages/8_Trend_Monitor.py", label="See changes over time", icon="➡️")
 
 
 
-def render_list_card(title: str, items: list[tuple[str, int]], positive: bool = True, link_target: str = "pages/6_Aspect_Insights.py", link_label: str = "View Aspect Insights"):
+def render_list_card(title: str, items: list[tuple[str, int]], positive: bool = True, link_target: str = "pages/6_Aspect_Insights.py", link_label: str = "Explore topics"):
     with open_panel(title):
         if not items:
             st.write("No aspect data is available yet.")
@@ -211,7 +211,7 @@ def render_department_mentions(df: pd.DataFrame):
         if "department_tags" in df.columns else {}
     )
     max_value = max(dept_counts.values()) if dept_counts else 1
-    with open_panel("Top Departments by Mentions"):
+    with open_panel("Which departments come up most?"):
         if not dept_counts:
             st.write("No department mention data is available yet.")
         else:
@@ -222,7 +222,7 @@ def render_department_mentions(df: pd.DataFrame):
                 st.markdown("<div style='margin-bottom:0.5rem;'></div>", unsafe_allow_html=True)
 
         st.markdown("<div style='margin-top:0.75rem;'></div>", unsafe_allow_html=True)
-        st.page_link("pages/5_Department_Insights.py", label="View Department Insights", icon="➡️")
+        st.page_link("pages/5_Department_Insights.py", label="Compare departments", icon="➡️")
 
 
 
@@ -237,9 +237,9 @@ def render_summary_and_lists(df: pd.DataFrame):
 
     col1, col2, col3 = st.columns(3, gap="large")
     with col1:
-        render_list_card("Top Positive Aspects", positive_items, positive=True)
+        render_list_card("What shoppers liked", positive_items, positive=True)
     with col2:
-        render_list_card("Top Negative Aspects", negative_items, positive=False)
+        render_list_card("What shoppers disliked", negative_items, positive=False)
     with col3:
         render_department_mentions(df)
 
@@ -251,7 +251,7 @@ def render_alert_banner(df: pd.DataFrame):
     count = aspects["negative_aspects"].get(topic, 0)
     if count:
         st.caption(f"{topic} appears in {count} negative review{'s' if count != 1 else ''}. Read the comments before deciding what to change.")
-        st.page_link("pages/9_Alert_System.py", label="Review alerts")
+        st.page_link("pages/9_Alert_System.py", label="See what needs attention")
 
 
 
@@ -263,8 +263,8 @@ def main():
     render_app_sidebar('dashboard')
     render_page_header(
         "Store overview",
-        "Dashboard",
-        "Independent Walmart demo · Sample reviews only" if st.session_state.get("data_source") == "Demo Walmart Data" else "Customer feedback from your current review set",
+        "What customers say",
+        "Independent Walmart demo · Sample reviews only" if st.session_state.get("data_source") == "Demo Walmart Data" else "Read the ratings and comments together.",
     )
     render_primary_kpis(df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
@@ -277,3 +277,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

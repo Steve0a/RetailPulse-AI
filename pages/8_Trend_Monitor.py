@@ -153,10 +153,10 @@ def render_kpis(df: pd.DataFrame):
     topics_identified = len(topic_table) if not topic_table.empty else 0
 
     render_kpi_grid([
-        {"title": "Total Reviews Over Time", "value": str(total_reviews), "subtitle": "All time"},
+        {"title": "Total Reviews over time", "value": str(total_reviews), "subtitle": "All time"},
         {"title": "Average Rating Trend", "value": f"{avg_rating}", "subtitle": "Out of 5"},
-        {"title": "Positive Sentiment Trend", "value": f"↑ {positive_pct}%", "subtitle": "Current share"},
-        {"title": "Negative Sentiment Trend", "value": f"↓ {negative_pct}%", "subtitle": "Current share"},
+        {"title": "Positive reviews", "value": f"{positive_pct}%", "subtitle": "Current share"},
+        {"title": "Negative reviews", "value": f"{negative_pct}%", "subtitle": "Current share"},
         {"title": "New Topics Identified", "value": str(topics_identified), "subtitle": "Active trending topics"},
     ])
 
@@ -207,13 +207,12 @@ def render_charts(df: pd.DataFrame):
     col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
-        # section_title("Reviews Volume Over Time")
-        with open_panel("Reviews Volume Over Time") as panel:
+        # section_title("How many reviews came in?")
+        with open_panel("How many reviews came in?") as panel:
             fig = px.line(volume_series, x="year_month", y="review_count", markers=True, color_discrete_sequence=[WALMART_BLUE])
             fig.update_traces(line=dict(width=4), marker=dict(size=8), fill="tozeroy")
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="", font=dict(color="#0A2A66"))
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/8_Trend_Monitor.py", label="View Volume Details", icon="➡️")
 
     with col2:
         # section_title("Average Rating Over Time")
@@ -222,11 +221,10 @@ def render_charts(df: pd.DataFrame):
             fig.update_traces(line=dict(width=4), marker=dict(size=8), fill="tozeroy")
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="", font=dict(color="#0A2A66"))
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/8_Trend_Monitor.py", label="View Rating Details", icon="➡️")
 
     with col3:
-        # section_title("Sentiment Trend Over Time")
-        with open_panel("Sentiment Trend Over Time") as panel:
+        # section_title("How feelings changed")
+        with open_panel("How feelings changed") as panel:
             fig = px.line(
                 sentiment_mix,
                 x="year_month",
@@ -238,7 +236,7 @@ def render_charts(df: pd.DataFrame):
             fig.update_traces(line=dict(width=3), marker=dict(size=7))
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="", font=dict(color="#0A2A66"))
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="View Sentiment Trends", icon="➡️")
+            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="Explore customer feedback", icon="➡️")
 
 
 
@@ -249,8 +247,8 @@ def render_tables_and_insights(df: pd.DataFrame):
     col1, col2, col3 = st.columns([1.05, 1.15, 0.9], gap="large")
 
     with col1:
-        # section_title("Top Trending Topics")
-        with open_panel("Top Trending Topics") as panel:
+        # section_title("Most discussed topics")
+        with open_panel("Most discussed topics") as panel:
             if not trend_topics.empty:
                 display_df = trend_topics.rename(
                     columns={
@@ -264,27 +262,17 @@ def render_tables_and_insights(df: pd.DataFrame):
             st.page_link("pages/6_Aspect_Insights.py", label="View All Trending Topics", icon="➡️")
 
     with col2:
-        # section_title("Trending Topics by Sentiment (Current Period)")
-        with open_panel("Trending Topics by Sentiment") as panel:
+        # section_title("How shoppers feel about recent topics (Current Period)")
+        with open_panel("How shoppers feel about recent topics") as panel:
             if not sentiment_topics.empty:
                 st.dataframe(sentiment_topics, use_container_width=True, hide_index=True)
             st.page_link("pages/6_Aspect_Insights.py", label="View Detailed Breakdown", icon="➡️")
 
     with col3:
-        # section_title("Trend Insights")
-        with open_panel("Trend Insights") as panel:
-            st.markdown(
-                """
-                <div style="display:grid;gap:1rem;color:#475569;line-height:1.65;">
-                    <div>🟢 Positive sentiment continues to trend upward across the review set.</div>
-                    <div>🔴 Negative sentiment remains concentrated around wait time and stock issues.</div>
-                    <div>👥 Staff-related mentions are growing and should be monitored alongside service quality.</div>
-                    <div>🟣 Product and checkout topics remain important trend drivers this period.</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            st.page_link("pages/8_Trend_Monitor.py", label="View All Insights", icon="➡️")
+        # section_title("What changed?")
+        with open_panel("What changed?") as panel:
+            st.write(f"{len(df)} reviews in this period. {int((df['rating'] <= 2).sum())} gave one or two stars.")
+            st.caption("A small number of reviews can change the average quickly.")
 
 
 
@@ -306,9 +294,9 @@ def main():
     apply_theme()
     render_app_sidebar('trends')
     render_page_header(
-        "Time-based review trends",
-        "Trends",
-        "Track customer feedback trends over time and uncover patterns.",
+        "Review history",
+        "What changed over time?",
+        "Compare review counts, ratings and comments across dates.",
     )
     render_kpis(df)
     render_topic_kpis(df)
@@ -325,3 +313,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

@@ -26,8 +26,8 @@ DISPLAY_COLUMN_NAMES = {
     "review_text": "Customer Comment",
     "iso_date": "Review Date",
     "rating": "Star Rating",
-    "sentiment_label": "Sentiment",
-    "sentiment_score": "Sentiment Score",
+    "sentiment_label": "How customers feel",
+    "sentiment_score": "Tone score",
 }
 
 
@@ -106,7 +106,7 @@ def build_aspect_breakdown_table(summary_df: pd.DataFrame) -> pd.DataFrame:
         if col not in pivot.columns:
             pivot[col] = 0
     pivot["Mentions"] = pivot[["Positive", "Neutral", "Negative"]].sum(axis=1)
-    pivot["Sentiment Score"] = ((pivot["Positive"] - pivot["Negative"]) / pivot["Mentions"].replace(0, 1)).round(2)
+    pivot["Tone score"] = ((pivot["Positive"] - pivot["Negative"]) / pivot["Mentions"].replace(0, 1)).round(2)
     total = pivot["Mentions"].replace(0, 1)
     pivot["Positive %"] = ((pivot["Positive"] / total) * 100).round().astype(int)
     pivot["Neutral %"] = ((pivot["Neutral"] / total) * 100).round().astype(int)
@@ -172,8 +172,8 @@ def render_top_row(summary_df: pd.DataFrame, df: pd.DataFrame):
     col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
-        # section_title("Top Topics by Mentions")
-        with open_panel("Top Topics by Mentions") as panel:
+        # section_title("Most common topics")
+        with open_panel("Most common topics") as panel:
             max_count = mentions_by_topic["count"].max() if not mentions_by_topic.empty else 1
             for _, row in mentions_by_topic.iterrows():
                 width = max(18, int((row['count'] / max_count) * 100))
@@ -187,11 +187,10 @@ def render_top_row(summary_df: pd.DataFrame, df: pd.DataFrame):
                     """,
                     unsafe_allow_html=True,
                 )
-            st.page_link("pages/6_Aspect_Insights.py", label="View All Topics", icon="➡️")
 
     with col2:
-        # section_title("Topic Sentiment Overview")
-        with open_panel("Topic Sentiment Overview") as panel:
+        # section_title("How shoppers feel about each topic")
+        with open_panel("How shoppers feel about each topic") as panel:
             fig = px.pie(
                 sentiment_overview,
                 names="sentiment_label",
@@ -203,11 +202,11 @@ def render_top_row(summary_df: pd.DataFrame, df: pd.DataFrame):
             fig.update_traces(textinfo="percent")
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", font=dict(color="#0A2A66"))
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="View Sentiment by Topic", icon="➡️")
+            st.page_link("pages/4_Sentiment_Deep_Dive.py", label="Explore customer feedback", icon="➡️")
 
     with col3:
-        # section_title("Topics Over Time (Mentions)")
-        with open_panel("Topics Over Time (Mentions)") as panel:
+        # section_title("When did topics come up?")
+        with open_panel("When did topics come up?") as panel:
             fig = px.line(time_df, x="review_month", y="topic_mentions", markers=True, color_discrete_sequence=[WALMART_BLUE])
             fig.update_traces(line=dict(width=4), marker=dict(size=8), fill="tozeroy")
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="", font=dict(color="#0A2A66"))
@@ -227,11 +226,10 @@ def render_bottom_row(summary_df: pd.DataFrame, df: pd.DataFrame):
         # section_title("Top Topics Breakdown")
         with open_panel("Top Topics Breakdown") as panel:
             st.dataframe(
-                breakdown_df[["Topic", "Mentions", "Positive %", "Neutral %", "Negative %", "Sentiment Score"]],
+                breakdown_df[["Topic", "Mentions", "Positive %", "Neutral %", "Negative %", "Tone score"]],
                 use_container_width=True,
                 hide_index=True,
             )
-            st.page_link("pages/6_Aspect_Insights.py", label="View All Topics Breakdown", icon="➡️")
 
     with col2:
         # section_title("Topic Word Cloud")
@@ -247,23 +245,20 @@ def render_bottom_row(summary_df: pd.DataFrame, df: pd.DataFrame):
                 f"{cloud_html}</div>",
                 unsafe_allow_html=True,
             )
-            st.page_link("pages/6_Aspect_Insights.py", label="View All Topic Words", icon="➡️")
 
     with col3:
-        # section_title("Sample Topic Insights")
-        with open_panel("Sample Topic Insights") as panel:
+        # section_title("What stands out")
+        with open_panel("What stands out") as panel:
             st.markdown(
                 f"""
                 <div style="display:grid;gap:1rem;color:#475569;line-height:1.65;">
                     <div>🟢 <strong>{top_praised_aspect}</strong> receives the highest number of positive mentions.</div>
-                    <div>🔴 <strong>{top_complaint_aspect}</strong> is the top negative topic affecting customer experience.</div>
-                    <div>🔵 Frequently mentioned themes often overlap with staffing, checkout, and product availability.</div>
-                    <div>🟡 Monitor operational topics closely when negative topic rates start rising.</div>
+                    <div>🔴 <strong>{top_complaint_aspect}</strong> appears most often in negative comments.</div>
+                    <div>One review can cover more than one topic.</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            st.page_link("pages/6_Aspect_Insights.py", label="View All Insights", icon="➡️")
 
 
 
@@ -297,9 +292,9 @@ def main():
     apply_theme()
     render_app_sidebar('customer_topics')
     render_page_header(
-        "Theme-level view",
-        "Customer Topics",
-        "Discover what customers are talking about and the key themes in their reviews.",
+        "Customer reviews",
+        "What do customers talk about?",
+        "Pick a topic to read what shoppers said.",
     )
     render_kpis(summary_df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
@@ -312,3 +307,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

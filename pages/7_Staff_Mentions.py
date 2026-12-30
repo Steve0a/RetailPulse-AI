@@ -25,8 +25,8 @@ DISPLAY_COLUMN_NAMES = {
     "review_text": "Customer Comment",
     "iso_date": "Review Date",
     "rating": "Star Rating",
-    "sentiment_label": "Sentiment",
-    "sentiment_score": "Sentiment Score",
+    "sentiment_label": "How customers feel",
+    "sentiment_score": "Tone score",
 }
 
 
@@ -164,12 +164,11 @@ def render_top_row(df: pd.DataFrame, staff_df: pd.DataFrame):
                         """,
                         unsafe_allow_html=True,
                     )
-            st.page_link("pages/7_Staff_Mentions.py", label="View All Staff Mentions", icon="➡️")
 
     with col2:
-        with open_panel("Sentiment by Staff") as panel:
+        with open_panel("How shoppers describe staff") as panel:
             if staff_df.empty:
-                st.info("No sentiment data is available for staff mentions yet.")
+                st.info("No comments about staff yet.")
             else:
                 for _, row in staff_df.head(10).iterrows():
                     st.markdown(
@@ -185,7 +184,6 @@ def render_top_row(df: pd.DataFrame, staff_df: pd.DataFrame):
                         """,
                         unsafe_allow_html=True,
                     )
-            st.page_link("pages/7_Staff_Mentions.py", label="View Sentiment by Staff", icon="➡️")
 
     with col3:
         with open_panel("Mentions Over Time") as panel:
@@ -196,7 +194,7 @@ def render_top_row(df: pd.DataFrame, staff_df: pd.DataFrame):
                 fig.update_traces(line=dict(width=4), marker=dict(size=8), fill="tozeroy")
                 fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="", font=dict(color="#0A2A66"))
                 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/8_Trend_Monitor.py", label="View Trend Monitor", icon="➡️")
+            st.page_link("pages/8_Trend_Monitor.py", label="See changes over time", icon="➡️")
 
 
 
@@ -222,7 +220,6 @@ def render_feedback_lists(df: pd.DataFrame, staff_df: pd.DataFrame):
                         f"<div style='padding:0.45rem 0;border-bottom:1px solid #F1F5F9;'><div style='color:#166534;font-weight:600;'>“{quote}”</div><div style='font-size:0.88rem;color:#15803D;font-weight:700;margin-top:0.28rem;'>{mention}</div></div>",
                         unsafe_allow_html=True,
                     )
-            st.page_link("pages/7_Staff_Mentions.py", label="View All Positive Mentions", icon="➡️")
 
     with col2:
         with open_panel("Top Negative Staff Feedback") as panel:
@@ -236,15 +233,13 @@ def render_feedback_lists(df: pd.DataFrame, staff_df: pd.DataFrame):
                         f"<div style='padding:0.45rem 0;border-bottom:1px solid #F1F5F9;'><div style='color:#991B1B;font-weight:600;'>“{quote}”</div><div style='font-size:0.88rem;color:#DC2626;font-weight:700;margin-top:0.28rem;'>{mention}</div></div>",
                         unsafe_allow_html=True,
                     )
-            st.page_link("pages/7_Staff_Mentions.py", label="View All Negative Mentions", icon="➡️")
 
     with col3:
-        with open_panel("Staff Performance Summary") as panel:
+        with open_panel("What shoppers wrote about staff") as panel:
             if summary_table.empty:
                 st.info("No staff performance data is available yet.")
             else:
                 st.dataframe(summary_table, use_container_width=True, hide_index=True)
-            st.page_link("pages/7_Staff_Mentions.py", label="View Full Staff Report", icon="➡️")
 
 
 
@@ -285,8 +280,8 @@ def main():
         apply_theme()
         render_app_sidebar('staff_mentions')
         render_page_header(
-            "People mentioned in reviews",
-            "Staff Mentions",
+        "Store team",
+        "What do customers say about staff?",
             "Name detection is currently unavailable. Other review insights are still available.",
         )
         st.info(get_spacy_model_status_message() or "Name detection is currently unavailable. Other review insights are still available.")
@@ -298,8 +293,8 @@ def main():
         apply_theme()
         render_app_sidebar('staff_mentions')
         render_page_header(
-            "People mentioned in reviews",
-            "Staff Mentions",
+        "Store team",
+        "What do customers say about staff?",
             "No names were detected in the current review set yet.",
         )
         st.info("No names were detected in the review set yet. Other review insights are still available.")
@@ -310,9 +305,9 @@ def main():
     apply_theme()
     render_app_sidebar('staff_mentions')
     render_page_header(
-        "People mentioned in reviews",
-        "Staff Mentions",
-        "See what customers are saying about our staff and team members.",
+        "Store team",
+        "What do customers say about staff?",
+        "Names are picked out automatically. Check the original comments for context.",
     )
     render_caution_note()
     render_kpis(df, staff_df)
@@ -326,3 +321,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

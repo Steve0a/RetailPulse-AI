@@ -63,11 +63,8 @@ def build_executive_summary(df: pd.DataFrame) -> str:
     metrics = get_primary_metrics(df)
     aspects = get_top_aspects(df)
 
-    sentiment_direction = "mostly positive" if metrics["avg_sentiment"] >= 0.05 else "mixed" if metrics["avg_sentiment"] > -0.05 else "mostly negative"
-
-    return (
-        f"RetailPulse AI reviewed {metrics['total_reviews']} customer reviews and found the overall tone to be {sentiment_direction}. "
-        f"The average rating is {metrics['avg_rating']} and the average VADER sentiment score is {metrics['avg_sentiment']}. "
-        f"The most common complaint theme is {aspects['top_complaint_aspect']}, while the most praised theme is {aspects['top_praised_aspect']}. "
-        f"Negative reviews account for {metrics['negative_share']}% of all reviews in the current dataset."
-    )
+    text = (f"Shoppers gave an average of {metrics['avg_rating']} out of 5 stars across "
+            f"{metrics['total_reviews']} reviews. {metrics['negative_share']}% of the comments sound negative.")
+    if aspects["top_complaint_aspect"] != "N/A":
+        text += f" {aspects['top_complaint_aspect']} comes up most often in negative reviews."
+    return text

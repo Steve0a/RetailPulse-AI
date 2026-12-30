@@ -128,22 +128,22 @@ def generate_alerts(df: pd.DataFrame, summary: dict) -> list[dict]:
         return [{"level": "Info", "title": "More recent reviews are needed", "message": "Not enough recent review activity to generate reliable alerts yet.", "type": "System", "department": "All Departments", "priority": "Low", "status": "Monitoring"}]
 
     if summary["recent_negative_share"] >= NEGATIVE_THRESHOLD and recent_negative_count >= MIN_NEGATIVE_REVIEWS_FOR_HIGH_ALERT:
-        alerts.append({"level": "Critical", "title": "High number of negative reviews", "message": f"{summary['recent_negative_share']:.0%} of recent reviews were negative.", "type": "Sentiment", "department": "Electronics", "priority": "Critical", "status": "New"})
+        alerts.append({"level": "Critical", "title": "High number of negative reviews", "message": f"{summary['recent_negative_share']:.0%} of recent reviews were negative.", "type": "How customers feel", "department": "All Departments", "priority": "Critical", "status": "New"})
 
     if summary["recent_avg_sentiment"] <= LOW_SENTIMENT_THRESHOLD:
-        alerts.append({"level": "High", "title": "Customer tone is trending down", "message": f"Average recent sentiment score is {summary['recent_avg_sentiment']:.2f}.", "type": "Sentiment", "department": "All Departments", "priority": "High", "status": "New"})
+        alerts.append({"level": "High", "title": "Recent comments sound negative", "message": f"Recent comments average {summary['recent_avg_sentiment']:.2f} on a scale from −1 (negative) to +1 (positive).", "type": "How customers feel", "department": "All Departments", "priority": "High", "status": "New"})
 
     if len(recent_df) > len(previous_df) and len(previous_df) >= MIN_PREVIOUS_REVIEWS:
         growth_rate = (len(recent_df) - len(previous_df)) / len(previous_df)
         if growth_rate >= 0.30:
-            alerts.append({"level": "Medium", "title": "Review volume increased noticeably", "message": f"Review volume is up {growth_rate:.0%} versus the previous period.", "type": "Operational", "department": "All Departments", "priority": "Medium", "status": "Monitoring"})
+            alerts.append({"level": "Medium", "title": "More reviews came in", "message": f"Review volume is up {growth_rate:.0%} versus the previous period.", "type": "Operational", "department": "All Departments", "priority": "Medium", "status": "Monitoring"})
 
     aspect_alert = detect_top_negative_aspect_alert(summary["recent_df"])
     if aspect_alert is not None:
         alerts.append(aspect_alert)
 
     if not alerts:
-        alerts.append({"level": "Low", "title": "No active alerts triggered", "message": "Current review patterns do not cross the active alert thresholds.", "type": "System", "department": "All Departments", "priority": "Low", "status": "Resolved"})
+        alerts.append({"level": "Low", "title": "No new issues flagged", "message": "None of the checks flagged a problem in these reviews.", "type": "System", "department": "All Departments", "priority": "Low", "status": "Resolved"})
 
     return alerts
 
@@ -175,7 +175,7 @@ def render_filter_row():
     with c3:
         st.selectbox("Department", ["All Departments", "Electronics", "Checkout", "Home"], index=0)
     with c4:
-        st.selectbox("Alert Type", ["All Types", "Sentiment", "Topic", "Operational", "Staff"], index=0)
+        st.selectbox("Alert Type", ["All Types", "How customers feel", "Topic", "Operational", "Staff"], index=0)
     with c5:
         st.selectbox("Date Range", ["Last 7 Days", "Last 30 Days"], index=0)
     with c6:
@@ -242,7 +242,6 @@ def render_top_section(alerts: list[dict]):
         # section_title("Recent Alerts")
         with open_panel("Recent Alerts") as panel:
             st.dataframe(recent_alerts, use_container_width=True, hide_index=True)
-            st.page_link("pages/9_Alert_System.py", label="View All Alerts", icon="➡️")
 
     with col2:
         # section_title("Alerts by Priority")
@@ -250,13 +249,11 @@ def render_top_section(alerts: list[dict]):
             fig = go.Figure(data=[go.Pie(labels=priority_df["Priority"], values=priority_df["Count"], hole=0.6, marker_colors=[WALMART_RED, WALMART_ORANGE, WALMART_YELLOW, WALMART_GREEN])])
             fig.update_layout(margin=dict(t=10, l=10, r=10, b=10), paper_bgcolor="rgba(0,0,0,0)", showlegend=True)
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-            st.page_link("pages/9_Alert_System.py", label="View Priority Breakdown", icon="➡️")
 
     with col3:
         # section_title("Alerts by Type")
         with open_panel("Alerts by Type") as panel:
             st.dataframe(type_df, use_container_width=True, hide_index=True)
-            st.page_link("pages/9_Alert_System.py", label="View Type Breakdown", icon="➡️")
 
 
 
@@ -275,14 +272,12 @@ def render_bottom_section(alerts: list[dict]):
         # section_title("Alert Details")
         with open_panel("Alert Details") as panel:
             st.dataframe(details_df, use_container_width=True, hide_index=True)
-            st.page_link("pages/9_Alert_System.py", label="View All Alerts", icon="➡️")
 
     with col2:
-        # section_title("Recommended Actions")
-        with open_panel("Recommended Actions") as panel:
+        # section_title("What to do next")
+        with open_panel("What to do next") as panel:
             for action in actions:
                 st.markdown(f"- {action}")
-            st.page_link("pages/9_Alert_System.py", label="View All Actions", icon="➡️")
 
 
 
@@ -306,9 +301,9 @@ def main():
     apply_theme()
     render_app_sidebar('alerts')
     render_page_header(
-        "Early warning signals",
-        "Alerts",
-        "Monitor important issues and take action to improve customer experience.",
+        "Store follow-up",
+        "What needs attention?",
+        "Read the reviews behind each issue before deciding what to change.",
     )
     render_kpis(alerts)
     render_filter_row()
@@ -321,3 +316,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

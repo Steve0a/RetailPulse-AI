@@ -16,7 +16,7 @@ from src.components.ui import (
         section_title,
 )
 
-st.set_page_config(page_title="Department Insights | RetailPulse AI", page_icon="🏬", layout="wide")
+st.set_page_config(page_title="What stands out | RetailPulse AI", page_icon="🏬", layout="wide")
 
 WALMART_BLUE = "#0053E2"
 WALMART_GREEN = "#16A34A"
@@ -27,8 +27,8 @@ DISPLAY_COLUMN_NAMES = {
     "review_text": "Customer Comment",
     "iso_date": "Review Date",
     "rating": "Star Rating",
-    "sentiment_label": "Sentiment",
-    "sentiment_score": "Sentiment Score",
+    "sentiment_label": "How customers feel",
+    "sentiment_score": "Tone score",
 }
 
 
@@ -202,7 +202,6 @@ def render_top_row(df: pd.DataFrame, summary_df: pd.DataFrame):
                     """,
                     unsafe_allow_html=True,
                 )
-            st.page_link("pages/5_Department_Insights.py", label="View All Departments", icon="➡️")
 
     with col2:
         # section_title("Average Rating by Department")
@@ -220,11 +219,10 @@ def render_top_row(df: pd.DataFrame, summary_df: pd.DataFrame):
                     """,
                     unsafe_allow_html=True,
                 )
-            st.page_link("pages/5_Department_Insights.py", label="View Rating Details", icon="➡️")
 
     with col3:
-        # section_title("Sentiment by Department")
-        with open_panel("Sentiment by Department") as panel:
+        # section_title("How shoppers feel by department")
+        with open_panel("How shoppers feel by department") as panel:
             for _, row in mix.iterrows():
                 st.markdown(
                     f"""
@@ -239,7 +237,6 @@ def render_top_row(df: pd.DataFrame, summary_df: pd.DataFrame):
                     """,
                     unsafe_allow_html=True,
                 )
-            st.page_link("pages/5_Department_Insights.py", label="View Sentiment Details", icon="➡️")
 
 
 
@@ -253,32 +250,30 @@ def render_bottom_row(df: pd.DataFrame, summary_df: pd.DataFrame):
     col1, col2, col3 = st.columns([1.6, 1.05, 0.95], gap="large")
 
     with col1:
-        # section_title("Department Performance Overview")
-        with open_panel("Department Performance Overview") as panel:
+        # section_title("Departments at a glance")
+        with open_panel("Departments at a glance") as panel:
             st.dataframe(performance, use_container_width=True, hide_index=True)
-            st.page_link("pages/5_Department_Insights.py", label="View Full Department Report", icon="➡️")
 
     with col2:
-        # section_title("Top Issues by Department")
-        with open_panel("Top Issues by Department") as panel:
+        # section_title("Common complaints by department")
+        with open_panel("Common complaints by department") as panel:
             st.dataframe(issues, use_container_width=True, hide_index=True)
             st.page_link("pages/9_Alert_System.py", label="View All Issues", icon="➡️")
 
     with col3:
-        # section_title("Department Insights")
-        with open_panel("Department Insights") as panel:
+        # section_title("What stands out")
+        with open_panel("What stands out") as panel:
             st.markdown(
                 f"""
                 <div style="display:grid;gap:1rem;color:#475569;line-height:1.65;">
-                    <div>🟢 <strong>{top_positive_department}</strong> leads in positive customer sentiment.</div>
-                    <div>🔴 <strong>{top_negative_department}</strong> has the highest negative sentiment pressure.</div>
+                    <div>🟢 <strong>{top_positive_department}</strong> has the most positive comments.</div>
+                    <div>🔴 <strong>{top_negative_department}</strong> has the most negative comments.</div>
                     <div>⭐ <strong>{top_rated_department}</strong> currently has the strongest average rating.</div>
-                    <div>📦 Departments with stock or wait-time issues should be monitored first.</div>
+                    <div>Check how many reviews each department received before comparing ratings.</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            st.page_link("pages/5_Department_Insights.py", label="View Actionable Insights", icon="➡️")
 
 
 
@@ -312,9 +307,9 @@ def main():
     apply_theme()
     render_app_sidebar('departments')
     render_page_header(
-        "Department-level view",
-        "Departments",
-        "Analyze customer feedback and performance across all departments.",
+        "Inside the store",
+        "What do shoppers say about each department?",
+        "See which areas shoppers praise and where they need help.",
     )
     render_kpis(df, summary_df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
@@ -327,3 +322,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with st.expander("About this project"):
+        st.write("Steve Oduro-Amoyaw built RetailPulse to help store teams understand what shoppers liked and what needs attention.")
+        st.caption("The demo uses 10 sample reviews. A computer estimates how people feel from their words. Check the original comments, especially when the stars tell a different story.")
+        st.markdown("[Walmart #4553 · Kansas City case study](https://github.com/Steve0a/Walmart-cx-analysis) · [Project code](https://github.com/Steve0a/RetailPulse-AI)")

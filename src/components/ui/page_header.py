@@ -7,8 +7,6 @@ def render_page_header(eyebrow: str, title: str, subtitle: str):
     store = ""
     if number.isascii() and number.isdigit():
         store = f'<div class="rp-store">Walmart Store #{number}</div>'
-    elif st.session_state.get("data_source") == "Demo Walmart Data":
-        store = '<a class="rp-store" href="https://github.com/Steve0a/Walmart-cx-analysis" target="_blank" rel="noopener">Separate case study · Walmart #4553 · Kansas City, MO ↗</a>'
     st.markdown(
         f"""
         <div class="rp-page-header">
