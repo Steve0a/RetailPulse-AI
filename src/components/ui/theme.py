@@ -183,6 +183,18 @@ def apply_theme():
  .rpring{width:min(36vw,148px)}
  .rpscale{min-height:22px}
 }
+.topicmap{display:grid;gap:4px;max-width:1020px;margin:0 auto}
+.topicrow{display:grid;grid-template-columns:1.45fr repeat(3,1fr) .42fr;align-items:center;gap:9px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.topicrow>span:first-child{text-align:left;line-height:1.2}
+.topichead{color:#42556d;font-weight:500;padding-bottom:3px}
+.topiccell{border-radius:4px;line-height:26px;font-weight:600;color:#1b3148}
+.topicrow b{font-weight:600}
+.topicrow:not(.topichead):hover{background:#f5f8fc}
+@media(max-width:600px){
+ .topicrow{font-size:12px;gap:3px;grid-template-columns:minmax(74px,1.6fr) repeat(3,1fr) .59fr}
+ .topiccell{line-height:32px}
+ .topichead{font-size:11px}
+}
 </style>""",
         unsafe_allow_html=True,
     )

@@ -44,7 +44,7 @@ VIEWS = {
     "Overview": [0, 1],
     "Feedback": [2, 3],
     "Departments": [8, 7, 9],
-    "Topics": [10, 12, 11],
+    "Topics": [12, 10, 11],
     "Staff": [13, 15, 14],
     "Trends": [5, 4, 6],
 }
@@ -313,8 +313,53 @@ def department_plot(table, mode):
     st.html('<div class="rpdepartments">' + ''.join(body) + '</div>')
 
 
+def topic_feedback(table):
+    """Use a common count scale so equally frequent mentions look equally strong."""
+    peak = max(1, int(table[list(TONES)].max().max()))
+    rows = ['<div class="topicrow topichead"><span>Topic</span>'
+            '<span>Positive</span><span>Neutral</span><span>Negative</span><span>Total</span></div>']
+    for name, row in table.iterrows():
+        cells = []
+        for tone, color in TONES.items():
+            n = int(row[tone])
+            shade = round(10 + 24*n/peak) if n else 0
+            cells.append(f'<span class="topiccell" style="background:{color}{round(shade*2.55):02x}" '
+                         f'title="{escape(str(name))} · {n} {tone.lower()}">{n if n else "–"}</span>')
+        rows.append(f'<div class="topicrow"><span>{escape(str(name))}</span>'
+                    + ''.join(cells) + f'<b>{int(row["Reviews"])}</b></div>')
+    st.html('<div class="topicmap">' + ''.join(rows) + '</div>')
+
+
+def topic_treemap(table):
+    counts = table["Reviews"].astype(int).tolist()
+    labels = [str(name) for name in table.index]
+    short = {"Checkout Experience":"Checkout", "Store Organization":"Store layout",
+             "Stock Availability":"Stock", "Pickup & Delivery":"Pickup & delivery"}
+    colors = ["#194e9b" if n==max(counts) else "#3266b2" if n>max(counts)/2
+              else "#c6defb" if n>1 else "#e2eefc" for n in counts]
+    fig = go.Figure(go.Treemap(
+        labels=[escape(short.get(t,t)).replace("Pickup &amp; delivery", "Pickup &amp;<br>delivery") for t in labels],
+        parents=[""]*len(labels), values=counts,
+        customdata=[escape(t) for t in labels],
+        marker=dict(colors=colors, line=dict(color="white",width=2)),
+        pathbar=dict(visible=False),tiling=dict(pad=3, packing="binary"),
+        texttemplate="<b>%{label}</b><br>%{value}",
+        textposition="middle center",
+        textfont=dict(size=16, color=["white" if n>max(counts)/2 else "#12375e" for n in counts]),
+        hovertemplate="%{customdata}<br>Reviews mentioning this topic · %{value}<extra></extra>"
+    ))
+    fig.update_layout(height=248, margin=dict(l=0,r=0,t=0,b=0),
+                      font=dict(family="IBM Plex Sans, Arial, sans-serif"))
+    st.plotly_chart(fig,theme=None,config={"displayModeBar":False,"scrollZoom":False})
+
+
 def chart(df, title):
     field, mode = CHARTS[title]
+    if field == "Topics" and mode in ("mix", "count"):
+        table = grouped(df, field)
+        if table.empty:
+            return st.caption("No topic mentions match these filters.")
+        return topic_feedback(table) if mode == "mix" else topic_treemap(table)
     if field == "Feedback":
         return feedback_donut(grouped(df, field))
     if field == MONTH and mode == "average":
@@ -449,7 +494,11 @@ def charts(df, page):
                         args=(step,),
                     )
         field, mode = CHARTS[title]
-        if field in ("Departments", "Topics"):
+        if field == "Topics" and mode == "mix":
+            st.caption("Counts reflect the tone of each whole review. A dash means none.")
+        elif field == "Topics" and mode == "count":
+            st.caption("Larger tiles mean more reviews mention the topic. One review can mention several topics.")
+        elif field in ("Departments", "Topics"):
             st.caption(
                 "One review can appear in more than one group. Ratings apply to the whole review."
             )
@@ -471,6 +520,11 @@ def takeaway(df, page):
             rows = df[df[GROUPS[field]].apply(lambda tags: name in tags)]
             n = len(rows)
             subject = f"{name} appears in {n} of {len(df)} reviews."
+            if field == "Topics" and mode == "mix":
+                negative = int(counts.iloc[0]["Negative"])
+                return subject, f"{negative} of those {n} reviews were marked negative." if n>1 else f"The review was marked {rows.iloc[0].Feedback.lower()}."
+            if field == "Topics" and mode == "count":
+                return subject, f"{int(counts['Reviews'].sum())} topic mentions across {len(df)} reviews."
             if field == "Staff":
                 return (
                     subject,
