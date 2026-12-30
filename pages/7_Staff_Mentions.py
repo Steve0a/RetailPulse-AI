@@ -279,8 +279,11 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     if not is_spacy_available():
         apply_theme()
+        render_app_sidebar('staff_mentions')
         render_page_header(
             "People mentioned in reviews",
             "Staff Mentions",
@@ -293,6 +296,7 @@ def main():
     summary_df = build_people_sentiment_table(df)
     if summary_df.empty:
         apply_theme()
+        render_app_sidebar('staff_mentions')
         render_page_header(
             "People mentioned in reviews",
             "Staff Mentions",
@@ -310,7 +314,6 @@ def main():
         "Staff Mentions",
         "See what customers are saying about our staff and team members.",
     )
-    render_context_strip()
     render_caution_note()
     render_kpis(df, staff_df)
     st.markdown("<div style='height:0.55rem;'></div>", unsafe_allow_html=True)
@@ -319,7 +322,6 @@ def main():
     render_feedback_lists(df, staff_df)
     render_review_drilldown(df, staff_df)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
