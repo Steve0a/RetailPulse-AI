@@ -43,10 +43,10 @@ for title in GROUPS:
 VIEWS = {
     "Overview": [0, 1],
     "Feedback": [2, 3],
-    "Departments": [7, 8, 9],
+    "Departments": [8, 7, 9],
     "Topics": [10, 12, 11],
     "Staff": [13, 15, 14],
-    "Trends": [4, 5, 6],
+    "Trends": [5, 4, 6],
 }
 TITLES = {
     "Overview": "Walmart customer reviews",
@@ -222,11 +222,65 @@ DEPARTMENT_ICONS = {
 }
 
 
-def department_bars(table, mode):
+def feedback_donut(table):
+    counts = table["Reviews"].astype(int)
+    total = int(counts.sum())
+    if not total:
+        st.caption("No comments with feedback labels.")
+        return
+    # The legend stays in the same order even when a filter leaves one category.
+    running = 0
+    stops, legend = [], []
+    for tone, color in TONES.items():
+        n = int(counts[tone])
+        stops.append(f"{color} {100*running/total}% {100*(running+n)/total}%")
+        running += n
+        pct = f"{100*n/total:.1f}".removesuffix(".0")
+        legend.append(f'<div title="{n} of {total}"><i style="background:{color}"></i>'
+                      f'<span>{tone}</span><b>{pct}%</b><small>{n} of {total}</small></div>')
+    st.html(f'''<div class="rpshare">
+        <div class="rpring" style="background:conic-gradient({','.join(stops)})">
+        <div><strong>{total:,}</strong>review{'s' if total!=1 else ''}</div></div>
+        <div class="rpsharekey">{''.join(legend)}</div></div>''')
+
+
+def rating_trend(df):
+    rated = df.dropna(subset=["Date", "Stars"])
+    if rated.empty:
+        st.caption("No dated ratings match these filters.")
+        return
+    # Leave gaps for months without ratings rather than drawing inferred changes.
+    points = rated.set_index("Date")["Stars"].resample("MS").agg(["mean", "count"])
+    dates = points.index
+    labels = [f"{v:.1f}" if pd.notna(v) else "" for v in points["mean"]]
+    fig = go.Figure(go.Scatter(
+        x=dates, y=points["mean"].tolist(), connectgaps=False,
+        mode="lines+markers+text" if len(points)<=8 else "lines+markers",
+        line=dict(color=BLUE,width=3), marker=dict(size=10,color=BLUE,line=dict(width=2,color="white")),
+        text=labels,textposition="top center",textfont=dict(color="#12375e",size=14),
+        customdata=[f"{n} rating{'s' if n!=1 else ''}" for n in points["count"]],
+        hovertemplate="%{x|%b %Y} · %{y:.2f} / 5<br>%{customdata}<extra></extra>",
+        cliponaxis=False
+    ))
+    fig.update_layout(template="plotly_white",height=228,margin=dict(l=26,r=22,t=22,b=34),
+                      font=dict(family="IBM Plex Sans, Arial, sans-serif",size=13,color="#405269"),
+                      dragmode=False,showlegend=False)
+    fig.update_yaxes(range=[0,5.5],dtick=1,gridcolor="#e6ebf0",zerolinecolor="#dfe4e9",fixedrange=True)
+    pad=max(pd.Timedelta(days=12),(dates[-1]-dates[0])*0.06)
+    fig.update_xaxes(type="date",range=[dates[0]-pad,dates[-1]+pad],showgrid=False,
+                     tickmode="array",tickvals=dates[::max(1,(len(dates)+5)//6)],
+                     tickformat="%b<br>%Y", fixedrange=True)
+    st.plotly_chart(fig, theme=None,config={"displayModeBar":False,"scrollZoom":False})
+
+
+def department_plot(table, mode):
     average = mode == "average"
     mix = mode == "mix"
     maximum = 5 if average else max(1, table["Reviews"].max())
     body = []
+    if average:
+        ticks = "".join(f"<span>{k}</span>" for k in range(6))
+        body.append(f'<div class="rpdept rpscale"><span>Average stars</span><div>{ticks}</div><b>/ 5</b></div>')
     if mix:
         body.append('<div class="rplegend">' + ''.join(
             f'<span><i style="background:{color}"></i>{tone}</span>'
@@ -235,7 +289,7 @@ def department_bars(table, mode):
         path = DEPARTMENT_ICONS.get(name, DEPARTMENT_ICONS["General Merchandise"])
         n = int(row["Reviews"])
         val = row["Avg. stars"] if average else n
-        value = ("—" if pd.isna(val) else f"{val:g}") if average else str(n)
+        value = ("—" if pd.isna(val) else f"{val:.2f}") if average else str(n)
         tip = f"{n} review" + ("s" if n != 1 else "")
         segments = []
         if mix:
@@ -245,21 +299,27 @@ def department_bars(table, mode):
                 if count:
                     segments.append(f'<i style="width:{100*count/maximum}%;background:{color}">{count}</i>')
         elif pd.notna(val):
-            segments.append(f'<i style="width:{100*val/maximum}%;background:{BLUE}"></i>')
             if average:
+                segments.append(f'<i style="left:{100*val/5}%"></i>')
                 tip += f" · {value} out of 5"
+            else:
+                segments.append(f'<i style="width:{100*val/maximum}%;background:{BLUE}"></i>')
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#1456ba" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'
         icon = b64encode(svg.encode()).decode()
         body.append(f'''<div class="rpdept" title="{tip}" aria-label="{escape(str(name))}, {tip}" role="img" tabindex="0">
           <img alt="" width="18" height="18" src="data:image/svg+xml;base64,{icon}">
-          <span>{escape(str(name))}</span><div class="rprail">{''.join(segments)}</div><b>{value}</b>
+          <span>{escape(str(name))}</span><div class="{"rpdots" if average else "rprail"}">{''.join(segments)}</div><b>{value}</b>
         </div>''')
     st.html('<div class="rpdepartments">' + ''.join(body) + '</div>')
 
 
 def chart(df, title):
     field, mode = CHARTS[title]
-    horizontal = field in GROUPS or field == "Feedback"
+    if field == "Feedback":
+        return feedback_donut(grouped(df, field))
+    if field == MONTH and mode == "average":
+        return rating_trend(df)
+    horizontal = field in GROUPS
     fig = go.Figure()
     if mode == "stars":
         rows = df.dropna(subset=["Stars", "Date"]).sort_values("Date").tail(30)
@@ -291,7 +351,7 @@ def chart(df, title):
             st.caption("No matching mentions in these reviews.")
             return
         if field == "Departments":
-            department_bars(table, mode)
+            department_plot(table, mode)
             return
         labels = [escape(str(x)) for x in table.index]
         if field == MONTH:
@@ -305,45 +365,29 @@ def chart(df, title):
         )
         for name in series:
             values = table[name].tolist()
-            color = (
-                [TONES.get(label, BLUE) for label in labels]
-                if field == "Feedback"
-                else TONES.get(name, BLUE)
+            color = TONES.get(name, BLUE)
+            axis = "x" if horizontal else "y"
+            fig.add_bar(
+                x=values if horizontal else labels,
+                y=labels if horizontal else values,
+                orientation="h" if horizontal else "v",
+                name=name,
+                marker_color=color,
+                text=(
+                    [v if pd.notna(v) and v else "" for v in values]
+                    if len(labels) <= 14
+                    else None
+                ),
+                textposition="inside" if mode == "mix" else "outside",
+                cliponaxis=False,
+                hovertemplate="%{"
+                + ("y" if horizontal else "x")
+                + "} · "
+                + name
+                + " %{"
+                + axis
+                + "}<extra></extra>",
             )
-            if mode == "average" and field == MONTH:
-                fig.add_scatter(
-                    x=labels,
-                    y=values,
-                    mode="lines+markers+text",
-                    line_color=BLUE,
-                    marker_size=9,
-                    text=values,
-                    textposition="top center",
-                    name=name,
-                )
-            else:
-                axis = "x" if horizontal else "y"
-                fig.add_bar(
-                    x=values if horizontal else labels,
-                    y=labels if horizontal else values,
-                    orientation="h" if horizontal else "v",
-                    name=name,
-                    marker_color=color,
-                    text=(
-                        [v if pd.notna(v) and v else "" for v in values]
-                        if len(labels) <= 14
-                        else None
-                    ),
-                    textposition="inside" if mode == "mix" else "outside",
-                    cliponaxis=False,
-                    hovertemplate="%{"
-                    + ("y" if horizontal else "x")
-                    + "} · "
-                    + name
-                    + " %{"
-                    + axis
-                    + "}<extra></extra>",
-                )
         if horizontal:
             fig.update_yaxes(autorange="reversed", type="category")
         else:

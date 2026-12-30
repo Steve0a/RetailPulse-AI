@@ -163,6 +163,26 @@ def apply_theme():
  .rplogo svg{width:26px;height:26px}
  .st-key-route a{padding:5px 6px}
 }
+.rpshare{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,74px);padding:9px 0}
+.rpring{width:clamp(132px,23vw,210px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.rpring>div{width:69%;height:69%;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:#536172}
+.rpring strong{font-weight:600;font-size:clamp(22px,3vw,34px);line-height:1.15;color:#182534}
+.rpsharekey>div{display:grid;grid-template-columns:12px 86px 52px auto;align-items:center;gap:10px;padding:10px 0;font-size:16px}
+.rpsharekey i{height:12px;border-radius:3px}
+.rpsharekey b{text-align:right;font-weight:600}
+.rpsharekey small{color:#536172}
+.rpdots{position:relative;height:3px;background:#d9e1ec;border-radius:2px;margin:0 7px;grid-column:3}
+.rpdots i{position:absolute;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:#2464ca;box-shadow:0 0 0 2px white}
+.rpdept:hover .rpdots i,.rpdept:focus-visible .rpdots i{background:#003785}
+.rpscale{color:#536172;font-size:12px;min-height:22px}
+.rpscale div{display:flex;justify-content:space-between;margin:0 4px}
+@media(max-width:570px){
+ .rpsharekey>div{grid-template-columns:10px 1fr auto;gap:6px;font-size:13px;padding:6px 0}
+ .rpsharekey small{grid-column:2/-1;font-size:12px}
+ .rpsharekey i{height:10px}
+ .rpring{width:min(36vw,148px)}
+ .rpscale{min-height:22px}
+}
 </style>""",
         unsafe_allow_html=True,
     )
