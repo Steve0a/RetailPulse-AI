@@ -296,6 +296,8 @@ def render_footer_banner():
 
 
 def main():
+    from src.demo_start import ensure_demo
+    ensure_demo()
     df = load_processed_df()
     df = validate_and_prepare_data(df)
     summary = build_recent_summary(df)
@@ -308,7 +310,6 @@ def main():
         "Alerts",
         "Monitor important issues and take action to improve customer experience.",
     )
-    render_context_strip()
     render_kpis(alerts)
     render_filter_row()
     st.markdown("<div style='height:0.35rem;'></div>", unsafe_allow_html=True)
@@ -316,7 +317,6 @@ def main():
     st.markdown("<div style='height:0.45rem;'></div>", unsafe_allow_html=True)
     render_bottom_section(alerts)
     st.markdown("<div style='height:0.7rem;'></div>", unsafe_allow_html=True)
-    render_footer_banner()
 
 
 if __name__ == "__main__":
