@@ -1,3 +1,11 @@
+import re
+
+# Explicit role + capitalized first name + verb. Review possible mentions manually.
+ROLE_NAME = re.compile(
+    r"\b(?i:associate|cashier|pharmacist|manager|clerk)\s+"
+    r"([A-Z][a-z]{1,30})\s+(?i:was|is|helped|assisted|explained|went)\b"
+)
+
 SPACY_MODEL_NAME = "en_core_web_sm"
 SPACY_MODEL_ERROR = None
 
@@ -38,4 +46,7 @@ def extract_person_entities(text: str) -> list[str]:
             if name and name not in people:
                 people.append(name)
 
+    for name in ROLE_NAME.findall(text or ""):
+        if not any(name in person.split() for person in people):
+            people.append(name)
     return people
