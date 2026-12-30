@@ -5,6 +5,22 @@ def apply_theme():
     st.markdown(
         """
 <style>
+.st-key-details{background:white;border:1px solid #dfe4e9;border-radius:8px;padding:0 22px;gap:0!important}
+.rplead{padding:18px 0;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.rplead strong{font-weight:600;font-size:18px;letter-spacing:-.25px}
+.rplead div{color:#465970;margin-top:3px}
+.st-key-details details{border:none!important;border-radius:0!important;border-top:1px solid #e3e8ef!important}
+.st-key-details details summary{padding:14px 0!important;color:#004cbd}
+.st-key-details summary p{font-weight:500;font-size:15px}
+.rpquote{overflow-wrap:anywhere}
+.rpquote div{font-size:14px;color:#536172}
+.rpquote span{font-size:19px;letter-spacing:2px;color:#1456ba}
+.rpquote i{font-style:normal;color:#ccd6e1}
+.stApp .rpquote blockquote{border:none;background:transparent;color:#182534;margin:12px 0 2px;padding:0;font-size:20px;font-weight:500;line-height:1.5}
+.st-key-reviewsteps{justify-content:flex-end;gap:8px}
+.st-key-reviewsteps button{border-radius:50%!important;width:40px;height:40px;padding:0;gap:0}
+.st-key-reviewsteps button [data-testid="stMarkdownContainer"]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:640px){.st-key-details{padding:0 14px}.stApp .rpquote blockquote{font-size:17px}}
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 .stApp, .stApp p, .stApp input, .stApp button, .stApp [data-baseweb="select"], .stApp h1, .stApp h2 {
  font-family:"IBM Plex Sans",Arial,sans-serif;
@@ -42,8 +58,6 @@ def apply_theme():
 .rpmetrics span{display:block;color:#536172;font-size:14px;font-weight:500}
 .rpmetrics b{font-size:27px;font-weight:600;letter-spacing:-.65px}
 .rpmetrics small{margin-left:6px;color:#536172;font-size:13px}
-.rpnote{padding:14px 0;border-top:1px solid #e6ebf0;line-height:1.55;overflow-wrap:anywhere}
-.rpnote small{display:block;color:#536172;margin-bottom:6px}
 .st-key-chartpick{flex:1;min-width:0}
 .st-key-steps{gap:6px}
 .st-key-steps button [data-testid="stMarkdownContainer"]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}

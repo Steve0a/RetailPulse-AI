@@ -198,16 +198,7 @@ def alerts(df):
                 )
         if not items:
             st.caption("No checks match these filters.")
-        if len(items) > 1:
-            with st.expander("Alert counts"):
-                for key in ("priority", "type"):
-                    st.dataframe(
-                        pd.Series([i[key] for i in items])
-                        .value_counts()
-                        .rename_axis(key.title())
-                        .reset_index(name="Alerts"),
-                        hide_index=True,
-                    )
+        return items
 
 
 report("Alerts", alerts)

@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from src.report import about, metrics, prepare, reset, source, start
+from src.report import about, details, metrics, prepare, reset, source, start
 from src.loaders.csv_loader import CSVUploadError, load_csv_reviews
 from src.utils.validators import validate_reviews_df
 from src.demo_start import demo
@@ -86,12 +86,5 @@ if st.session_state.get("processed_reviews_df") is not None:
     df = prepare(st.session_state.processed_reviews_df)
     source(df)
     metrics(df)
-    st.subheader("Latest comments", anchor=False)
-    st.dataframe(
-        df.sort_values("Date", ascending=False)[["iso_date", "Stars", "review_text"]]
-        .head(5)
-        .rename(columns={"iso_date": "Date", "review_text": "Comment"}),
-        hide_index=True,
-        width="stretch",
-    )
+    details(df, "Upload")
 about()

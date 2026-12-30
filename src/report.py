@@ -367,31 +367,204 @@ def charts(df, page):
         chart(df, title)
 
 
-def breakdown(df, page):
-    field = {
-        "Alerts": MONTH,
-        "Trends": MONTH,
-        "Feedback": "Stars",
-        "Overview": "Departments",
-    }.get(page, page)
-    table = grouped(df, field)
-    with st.container(key="summary"):
-        st.subheader(
-            {
-                "Staff": "Names in the comments",
-                "Topics": "What shoppers mention",
-                "Departments": "Department comparison",
-                "Stars": "How words and ratings compare",
-                MONTH: "Monthly comparison",
-            }[field],
-            anchor=False,
+def takeaway(df, page):
+    title = st.session_state.get("chart_" + page)
+    field, mode = CHARTS.get(title, ("Date", "stars"))
+    rated = df.dropna(subset=["Stars"])
+    if field in GROUPS:
+        counts = grouped(df, field)
+        if len(counts):
+            name = counts.index[0]
+            rows = df[df[GROUPS[field]].apply(lambda tags: name in tags)]
+            n = len(rows)
+            subject = f"{name} appears in {n} of {len(df)} reviews."
+            if field == "Staff":
+                return (
+                    subject,
+                    "The stars rate the whole visit. Check what the shopper actually said about the person.",
+                )
+            return subject, rating_note(rows)
+    if field == MONTH:
+        months = grouped(df, MONTH)
+        if len(months):
+            last = months.iloc[-1]
+            n = int(last["Reviews"])
+            label = pd.Timestamp(months.index[-1] + "-01").strftime("%B %Y")
+            return f"{label} has {n} review{'s' if n!=1 else ''}.", rating_note(
+                df[df[MONTH] == months.index[-1]]
+            )
+    if field == "Feedback" or mode == "mix":
+        mismatch = rated[
+            (rated.Stars.le(2) & rated.Feedback.eq("Positive"))
+            | (rated.Stars.ge(4) & rated.Feedback.eq("Negative"))
+        ]
+        if len(mismatch):
+            row = mismatch.iloc[0]
+            return (
+                f"One {row.Stars:g}-star review was marked {row.Feedback.lower()}.",
+                "Read the original wording to see what the software may have missed.",
+            )
+        return (
+            f"{df.Feedback.eq('Positive').sum()} of {len(df)} comments were marked positive.",
+            rating_note(df),
         )
-        if not table.empty:
-            st.dataframe(table.reset_index(), hide_index=True, width="stretch")
-        else:
-            st.caption("No matching mentions.")
-        if page in ("Overview", "Departments", "Trends", "Staff", "Topics"):
-            tag = "Staff" if page == "Staff" else "Topics"
+    checkout = df[df.department_tags.apply(lambda tags: "Checkout" in tags)]
+    if (
+        page == "Overview"
+        and field == "Date"
+        and len(checkout) >= 2
+        and len(checkout.Stars.dropna()) == len(checkout)
+    ):
+        low = checkout[checkout.Stars.le(2)]
+        if len(low):
+            words = " ".join(low.review_text.astype(str)).lower()
+            note = "Read the low ratings to see where shoppers needed help."
+            if "long lines" in words and "self-checkout area was confusing" in words:
+                note = "Shoppers mentioned long lines and confusing self-checkout."
+            return (
+                f"{len(low)} of {len(checkout)} reviews tagged Checkout gave one or two stars.",
+                note,
+            )
+    if len(rated):
+        return (
+            rating_note(rated),
+            f"{rated.Stars.ge(4).sum()} of {len(rated)} ratings were four stars or higher.",
+        )
+    return "No star ratings are available.", "Read the comments for more detail."
+
+
+def rating_note(rows):
+    stars = rows.Stars.dropna()
+    if not len(stars):
+        return "No star ratings were recorded."
+    if len(stars) == 1:
+        return f"The only rating was {stars.iloc[0]:g} out of 5."
+    return f"The average was {stars.mean():.2f} out of 5 across {len(stars)} ratings."
+
+
+@st.fragment
+def comments(df, page):
+    with st.expander(
+        f"Read customer comments ({len(df):,})", icon=":material/chat_bubble_outline:"
+    ):
+        with st.popover("Search and sort", icon=":material/tune:"):
+            query = st.text_input("Search comments", key="filter_search").strip()
+            order = st.selectbox(
+                "Sort comments",
+                ["Newest first", "Lowest rating", "Highest rating"],
+                key="filter_sort",
+            )
+        rows = df[
+            df.review_text.astype(str).str.contains(query, case=False, regex=False)
+        ]
+        rows = rows.sort_values(
+            "Date" if order == "Newest first" else "Stars",
+            ascending=order == "Lowest rating",
+            kind="stable",
+        )
+        n = len(rows)
+        if query:
+            st.caption(f"Matching “{query}”")
+        if not n:
+            st.caption("No matching comments. Change the search above.")
+            return
+        state = st.session_state
+        signature = (page, query, order, tuple(rows.index), state.get("data_source"))
+        if state.get("filter_scope") != signature:
+            state.filter_scope = signature
+            state.filter_index = 0
+
+        def move(step):
+            state.filter_index = (state.filter_index + step) % n
+
+        i = state.filter_index
+        row = rows.iloc[i]
+        date = row.Date.strftime("%b %d, %Y") if pd.notna(row.Date) else "Undated"
+        tags = row[GROUPS.get(page, "department_tags")]
+        meta = " · ".join(tags + [date])
+        stars = "Unrated"
+        if pd.notna(row.Stars):
+            k = int(row.Stars)
+            stars = (
+                f'<span aria-label="{row.Stars:g} out of 5">{"★"*k}<i>{"★"*(5-k)}</i></span>'
+                if k == row.Stars
+                else f"{row.Stars:g} / 5"
+            )
+        st.html(
+            f'<div class="rpquote"><div>{stars} &nbsp; {escape(meta)}</div><blockquote>“{escape(str(row.review_text))}”</blockquote></div>'
+        )
+        with st.container(
+            horizontal=True, vertical_alignment="center", key="reviewsteps"
+        ):
+            st.caption(f"{i+1} of {n}")
+            if n > 1:
+                for label, icon, step in [
+                    ("Previous comment", "chevron_left", -1),
+                    ("Next comment", "chevron_right", 1),
+                ]:
+                    st.button(
+                        label,
+                        icon=f":material/{icon}:",
+                        help=label,
+                        key="review_" + icon,
+                        on_click=move,
+                        args=(step,),
+                    )
+
+
+def details(df, page, alerts=None):
+    with st.container(key="details"):
+        lead, note = takeaway(df, page)
+        st.html(
+            f'<div class="rplead"><strong>{escape(lead)}</strong><div>{escape(note)}</div></div>'
+        )
+        comments(df, page)
+        with st.expander("View underlying data", icon=":material/table_chart:"):
+            tables = {
+                "Matching reviews": df[
+                    [
+                        "iso_date",
+                        "Stars",
+                        "review_text",
+                        "Feedback",
+                        "sentiment_score",
+                        "department_tags",
+                        "aspect_tags",
+                        "staff_mentions",
+                    ]
+                ].rename(
+                    columns={
+                        "iso_date": "Date",
+                        "review_text": "Comment",
+                        "Feedback": "How it reads",
+                        "sentiment_score": "Tone score",
+                        "department_tags": "Departments",
+                        "aspect_tags": "Topics",
+                        "staff_mentions": "Staff",
+                    }
+                )
+            }
+            field, mode = CHARTS.get(
+                st.session_state.get("chart_" + page), ("Date", "stars")
+            )
+            default = {
+                "Overview": "Departments",
+                "Trends": MONTH,
+                "Feedback": "Stars",
+                "Alerts": MONTH,
+            }.get(page, page)
+            fields = [field, default]
+            if page in ("Departments", "Overview", "Trends", "Topics"):
+                fields.append("Topics")
+            for f in dict.fromkeys(fields):
+                if f in ("Date", "Upload"):
+                    continue
+                table = grouped(df, f).reset_index()
+                if f == "Stars":
+                    table = table.drop(columns="Avg. stars")
+                if f == "Feedback":
+                    table = table.drop(columns=list(TONES))
+                tables["By " + f.lower()] = table
             if page == "Departments":
                 complaints = (
                     df[df.Feedback.eq("Negative")]
@@ -404,105 +577,41 @@ def breakdown(df, page):
                     .sort_values(ascending=False)
                 )
                 if len(pairs):
-                    with st.expander("Topics in negative comments by department"):
-                        st.dataframe(
-                            pairs.rename_axis(["Department", "Topic"]).reset_index(
-                                name="Reviews"
-                            ),
-                            hide_index=True,
-                            width="stretch",
+                    tables["Topics in negative comments by department"] = (
+                        pairs.rename_axis(["Department", "Topic"]).reset_index(
+                            name="Reviews"
                         )
-            topics = grouped(df, tag)
-            if not topics.empty:
-                for tone, label in [
-                    ("Positive", "Positive comments"),
-                    ("Negative", "Negative comments"),
-                ]:
-                    top = topics[tone].nlargest(5)
-                    summary = " · ".join(f"{t} ({n})" for t, n in top.items() if n)
-                    if summary:
-                        st.caption(label)
-                        st.write(escape(summary).replace("[", "\\["))
+                    )
             if page in ("Trends", "Topics", "Staff"):
-                exploded = df.explode(GROUPS[tag])
-                counts = exploded.groupby([GROUPS[tag], MONTH]).size().unstack(fill_value=0)
+                tag = "Staff" if page == "Staff" else "Topics"
+                counts = (
+                    df.explode(GROUPS[tag])
+                    .groupby([GROUPS[tag], MONTH])
+                    .size()
+                    .unstack(fill_value=0)
+                )
                 if not counts.empty:
-                    with st.expander(f"{tag} by month"):
-                        counts.index.name = tag
-                        if len(counts.columns) > 1:
-                            prior = counts.iloc[:, :-1].mean(axis=1)
-                            counts["Change vs. earlier average"] = (
-                                (counts.iloc[:, -1] / prior.where(prior > 0) - 1) * 100
-                            ).round(1)
-                            st.caption(
-                                "Change is a percentage for the last month shown. Missing values mean no earlier mentions."
-                            )
-                        st.dataframe(counts, width="stretch")
-
-
-def comments(df, page):
-    with st.container(key="notes"):
-        st.subheader("Customer comments", anchor=False)
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            query = st.text_input(
-                "Search comments",
-                placeholder="Search comments",
-                label_visibility="collapsed",
-                key="filter_search",
+                    if len(counts.columns) > 1:
+                        prior = counts.iloc[:, :-1].mean(axis=1)
+                        counts["Last month vs. earlier average (%)"] = (
+                            (counts.iloc[:, -1] / prior.where(prior > 0) - 1) * 100
+                        ).round(1)
+                    tables[tag + " by month"] = counts.rename_axis(tag).reset_index()
+            if alerts:
+                for key in ("priority", "type"):
+                    tables["Alerts by " + key] = (
+                        pd.Series([a[key] for a in alerts])
+                        .value_counts()
+                        .rename_axis(key.title())
+                        .reset_index(name="Alerts")
+                    )
+            options = list(tables)
+            chosen = (
+                st.selectbox("Choose a table", options, index=1)
+                if len(options) > 1
+                else options[0]
             )
-            order = st.selectbox(
-                "Sort comments",
-                ["Newest first", "Lowest rating", "Highest rating"],
-                label_visibility="collapsed",
-                key="filter_sort",
-            )
-        rows = df[
-            df.review_text.astype(str).str.contains(
-                query.strip(), case=False, regex=False
-            )
-        ]
-        rows = rows.sort_values(
-            "Date" if order == "Newest first" else "Stars",
-            ascending=order == "Lowest rating",
-        )
-        total = len(rows)
-        if not total:
-            st.caption(
-                "No comments match your search. Try another word or reset the filters."
-            )
-            return
-        first = 0
-        if total > 5:
-            first = st.selectbox(
-                "Comments",
-                list(range(0, total, 5)),
-                format_func=lambda i: f"{i+1}–{min(i+5,total)} of {total}",
-                key="filter_comments",
-            )
-        st.caption(f"Showing {first+1}–{min(first+5,total)} of {total}")
-        for _, row in rows.iloc[first : first + 5].iterrows():
-            date = row.Date.strftime("%b %d, %Y") if pd.notna(row.Date) else "Undated"
-            rating = f"{row.Stars:g} / 5" if pd.notna(row.Stars) else "Unrated"
-            tags = row[GROUPS.get(page, "department_tags")]
-            meta = " · ".join([date, rating, row.Feedback] + tags)
-            st.markdown(
-                f'<div class="rpnote"><small>{escape(meta)}</small>{escape(str(row.review_text))}</div>',
-                unsafe_allow_html=True,
-            )
-        with st.expander("All matching reviews"):
-            cols = {
-                "iso_date": "Date",
-                "rating": "Stars",
-                "review_text": "Comment",
-                "Feedback": "How it reads",
-                "sentiment_score": "Tone score",
-                "department_tags": "Departments",
-                "aspect_tags": "Topics",
-                "staff_mentions": "Staff",
-            }
-            st.dataframe(
-                rows[list(cols)].rename(columns=cols), hide_index=True, width="stretch"
-            )
+            st.dataframe(tables[chosen], hide_index=True, width="stretch")
 
 
 def report(page, alerts=None):
@@ -524,9 +633,7 @@ def report(page, alerts=None):
         st.write("No matching reviews. Reset the filters or try another review set.")
     else:
         metrics(df)
-        if alerts:
-            alerts(df)
+        items = alerts(df) if alerts else None
         charts(df, page)
-        breakdown(df, page)
-        comments(df, page)
+        details(df, page, items)
     about()
