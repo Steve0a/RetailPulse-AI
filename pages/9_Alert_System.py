@@ -1,7 +1,8 @@
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from src.report import report
+from src.report import BLUE, report
 
 NEGATIVE_THRESHOLD = 0.35
 LOW_SENTIMENT_THRESHOLD = -0.10
@@ -166,7 +167,6 @@ def generate_alerts(df: pd.DataFrame, summary: dict) -> list[dict]:
 
 def alerts(df):
     with st.container(key="signals"):
-        st.subheader("Review checks", anchor=False)
         with st.container(horizontal=True):
             days = st.selectbox(
                 "Comparison window",
@@ -177,28 +177,41 @@ def alerts(df):
             summary = build_recent_summary(df, days)
             items = generate_alerts(df, summary)
             for k in ("priority", "type", "status"):
-                chosen = st.selectbox(
-                    k.title(),
-                    sorted({item[k] for item in items}),
-                    index=None,
-                    placeholder="All",
-                    key="filter_" + k,
-                )
+                options = sorted({item[k] for item in items})
+                if len(options) < 2:
+                    continue
+                chosen = st.selectbox(k.title(), options, index=None,
+                                      placeholder="All", key="filter_" + k)
                 if chosen:
                     items = [item for item in items if item[k] == chosen]
-        st.caption(
-            f"Through {summary['latest_date']:%b %d, %Y} · {len(summary['recent_df'])} reviews in the last {days} days · {len(summary['previous_df'])} in the previous {days} days. Each period needs at least 15 reviews."
-        )
+        periods = [summary["previous_df"], summary["recent_df"]]
+        labels = [f"Previous {days} days", f"Last {days} days"]
+        counts = [len(rows) for rows in periods]
+        kind = "Sample" if st.session_state.data_source == "Demo Walmart Data" else "Uploaded"
+        st.caption(f"{kind} reviews through {summary['latest_date']:%b %d, %Y}")
+        fig = go.Figure(go.Bar(x=labels, y=counts, text=counts, textposition="outside",
+                               marker_color=["#8292a6", BLUE], hovertemplate="%{x} · %{y} reviews<extra></extra>"))
+        fig.update_layout(height=235, margin=dict(t=20,b=25,l=20,r=15), bargap=.62,
+                          plot_bgcolor="white", paper_bgcolor="white", dragmode=False)
+        fig.update_yaxes(range=[0,max(counts+[MIN_RECENT_REVIEWS])*1.25],gridcolor="#e6ebf0",fixedrange=True)
+        fig.update_xaxes(fixedrange=True)
+        st.plotly_chart(fig,theme=None,config={"displayModeBar":False})
         for item in items:
             st.markdown("**" + item["title"] + "**")
-            st.text(item["message"])
+            if item["level"] == "Info":
+                st.caption(f"Each period needs at least {MIN_RECENT_REVIEWS} reviews to check for changes.")
+            else:
+                st.write(item["message"])
             if item["type"] != "System":
-                st.caption(
-                    f"{item['priority']} priority · {item['type']} · {item['status']}"
-                )
-        if not items:
-            st.caption("No checks match these filters.")
-        return items
+                st.caption(f"{item['priority']} priority · {item['type']} · {item['status']}")
+        with st.expander("View underlying data", icon=":material/table_chart:"):
+            st.dataframe(pd.DataFrame({
+                "Period": labels, "Reviews": counts,
+                "Negative comments": [int(rows.Feedback.eq("Negative").sum()) for rows in periods],
+                "Average stars": [rows.Stars.mean() for rows in periods],
+            }),hide_index=True,width="stretch")
+            if len(items)>1:
+                st.dataframe(pd.DataFrame(items)[["title","priority","type","status"]],hide_index=True,width="stretch")
 
 
 report("Alerts", alerts)

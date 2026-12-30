@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from src.report import about, details, metrics, prepare, reset, source, start
+from src.report import prepare, reset, source, start
 from src.loaders.csv_loader import CSVUploadError, load_csv_reviews
 from src.utils.validators import validate_reviews_df
 from src.demo_start import demo
@@ -85,6 +85,3 @@ with st.container(key="source"):
 if st.session_state.get("processed_reviews_df") is not None:
     df = prepare(st.session_state.processed_reviews_df)
     source(df)
-    metrics(df)
-    details(df, "Upload")
-about()

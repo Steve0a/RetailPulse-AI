@@ -38,14 +38,14 @@ for title in GROUPS:
     ]:
         CHARTS[label + singular] = (title, mode)
 
+# Each chart has one home in the report.
 VIEWS = {
-    "Overview": [0, 5, 4, 7, 8, 1, 3, 10, 12],
-    "Feedback": [2, 3, 6, 9, 12],
-    "Departments": [7, 8, 9, 5, 10],
-    "Topics": [10, 12, 11, 4, 6],
-    "Staff": [13, 15, 14, 4, 6],
-    "Trends": [4, 5, 6, 12, 9],
-    "Alerts": [6, 4, 5, 12],
+    "Overview": [0, 1],
+    "Feedback": [2, 3],
+    "Departments": [7, 8, 9],
+    "Topics": [10, 12, 11],
+    "Staff": [13, 15, 14],
+    "Trends": [4, 5, 6],
 }
 TITLES = {
     "Overview": "Walmart customer reviews",
@@ -352,17 +352,13 @@ def charts(df, page):
                         args=(step,),
                     )
         field, mode = CHARTS[title]
-        if field in GROUPS:
+        if field in ("Departments", "Topics"):
             st.caption(
                 "One review can appear in more than one group. Ratings apply to the whole review."
             )
         elif mode == "mix" or field == "Feedback":
             st.caption(
                 "The colors show how the software read each comment. Compare the words with the stars."
-            )
-        else:
-            st.caption(
-                "Hover or tap for details. Use the filters above to narrow the results."
             )
         chart(df, title)
 
@@ -444,9 +440,7 @@ def rating_note(rows):
 
 @st.fragment
 def comments(df, page):
-    with st.expander(
-        f"Read customer comments ({len(df):,})", icon=":material/chat_bubble_outline:"
-    ):
+    with st.container(key="visible_comments"):
         with st.popover("Search and sort", icon=":material/tune:"):
             query = st.text_input("Search comments", key="filter_search").strip()
             order = st.selectbox(
@@ -512,13 +506,14 @@ def comments(df, page):
                     )
 
 
-def details(df, page, alerts=None):
+def details(df, page):
     with st.container(key="details"):
         lead, note = takeaway(df, page)
         st.html(
             f'<div class="rplead"><strong>{escape(lead)}</strong><div>{escape(note)}</div></div>'
         )
-        comments(df, page)
+        if page == "Overview":
+            comments(df, page)
         with st.expander("View underlying data", icon=":material/table_chart:"):
             tables = {
                 "Matching reviews": df[
@@ -547,18 +542,10 @@ def details(df, page, alerts=None):
             field, mode = CHARTS.get(
                 st.session_state.get("chart_" + page), ("Date", "stars")
             )
-            default = {
-                "Overview": "Departments",
-                "Trends": MONTH,
-                "Feedback": "Stars",
-                "Alerts": MONTH,
-            }.get(page, page)
-            fields = [field, default]
-            if page in ("Departments", "Overview", "Trends", "Topics"):
-                fields.append("Topics")
-            for f in dict.fromkeys(fields):
-                if f in ("Date", "Upload"):
-                    continue
+            fields = [field] if field != "Date" else []
+            if page == "Feedback" and field != "Stars":
+                fields.append("Stars")
+            for f in fields:
                 table = grouped(df, f).reset_index()
                 if f == "Stars":
                     table = table.drop(columns="Avg. stars")
@@ -582,7 +569,7 @@ def details(df, page, alerts=None):
                             name="Reviews"
                         )
                     )
-            if page in ("Trends", "Topics", "Staff"):
+            if page in ("Topics", "Staff"):
                 tag = "Staff" if page == "Staff" else "Topics"
                 counts = (
                     df.explode(GROUPS[tag])
@@ -597,14 +584,6 @@ def details(df, page, alerts=None):
                             (counts.iloc[:, -1] / prior.where(prior > 0) - 1) * 100
                         ).round(1)
                     tables[tag + " by month"] = counts.rename_axis(tag).reset_index()
-            if alerts:
-                for key in ("priority", "type"):
-                    tables["Alerts by " + key] = (
-                        pd.Series([a[key] for a in alerts])
-                        .value_counts()
-                        .rename_axis(key.title())
-                        .reset_index(name="Alerts")
-                    )
             options = list(tables)
             chosen = (
                 st.selectbox("Choose a table", options, index=1)
@@ -618,7 +597,6 @@ def report(page, alerts=None):
     start(page)
     ensure_demo()
     data = prepare(st.session_state.processed_reviews_df)
-    source(data)
     df = slices(data, page)
     if page == "Staff":
         df = df[df.staff_mentions.map(bool)]
@@ -632,8 +610,14 @@ def report(page, alerts=None):
     if df.empty:
         st.write("No matching reviews. Reset the filters or try another review set.")
     else:
-        metrics(df)
-        items = alerts(df) if alerts else None
-        charts(df, page)
-        details(df, page, items)
-    about()
+        if page != "Alerts":
+            source(df)
+        if page == "Overview":
+            metrics(df)
+        if alerts:
+            alerts(df)
+        else:
+            charts(df, page)
+            details(df, page)
+    if page == "Overview":
+        about()
