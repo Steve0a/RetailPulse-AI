@@ -44,127 +44,70 @@ h1,h2,p{margin:0}h1{font-size:27px;font-weight:600;letter-spacing:-.7px}h2{font-
 @media(max-width:940px){.plot.list,.plot.mix{height:auto;min-height:130px}}
 @media(max-width:490px){.plot.list{grid-template-columns:1fr}.list button{min-height:42px}.mix span{width:68px}}
 @media(prefers-reduced-motion:no-preference){.enter{animation:enter .2s ease-out}@keyframes enter{from{opacity:.5;transform:translateX(var(--shift))}}}
-</style></head>
+</style><link rel="stylesheet" href="pulse.css"></head>
 <body><header><nav><div class="brand"><svg viewBox="-20 -20 40 40" width="34" height="34" aria-hidden="true"><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(0)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(60)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(120)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(180)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(240)"/><rect x="-2.3" y="-19" width="4.6" height="12" fill="#ffc220" rx="2.3" transform="rotate(300)"/></svg>RetailPulse</div><a class="navlink" href="#reviews">Reviews</a><a class="navlink" href="#about">About</a><a class="end" href="https://github.com/Steve0a/RetailPulse-AI">GitHub ↗</a><a class="app" href="https://retailpulse-steve.streamlit.app/" target="_blank" rel="noopener">Full report ↗</a></nav></header>
-<main><div class="line top"><div><h1>Walmart customer reviews</h1><p class="sub">10 sample reviews &nbsp;·&nbsp; January 14 – April 1, 2026</p></div>
-<div class="tools"><select id="dept" aria-label="Department"><option value="">All departments</option></select><select id="month" aria-label="Month"><option value="">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option></select><button class="reset" id="reset">Reset</button></div></div>
-<section class="box"><div class="stats" id="stats"></div><div class="panels" id="panels"><div class="panel"><div class="browse"><h2><select id="view" aria-label="Choose a chart"></select></h2><span id="position" aria-live="polite"></span><button class="step" id="back" aria-label="Previous chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="step" id="next" aria-label="Next chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="sub" id="intro"></p><div id="plot" class="plot"></div></div>
+<main><div class="line top"><div><h1>Walmart customer reviews</h1><div id="source" class="rpBadge"></div><p class="sub" id="dates"></p></div>
+<div class="tools"><select id="dept" aria-label="Department"><option value="">All departments</option></select><select id="month" aria-label="Month"><option value="">All months</option></select><button class="reset" id="reset">Reset</button></div></div>
+<section class="box"><div class="stats" id="stats"></div><div class="panels" id="panels"><div class="panel"><div class="browse"><h2><select id="view" aria-label="Choose a chart"></select></h2><span id="position" aria-live="polite"></span><button class="step" id="back" aria-label="Previous chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="step" id="next" aria-label="Next chart"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="sub" id="intro"></p><div id="plot" class="rpGraph"></div></div>
 <div class="panel"><h2>How do customers feel?</h2><p class="sub">Based on the words in each review</p><div id="groups"></div><div id="ratings"></div></div></div>
 <div class="item"><p id="finding"></p><button id="action"></button></div></section>
 <section class="line" id="reviews"><div><h2 tabindex="-1" id="heading">Customer comments <span id="count" aria-live="polite"></span></h2><small id="scope"></small></div><div class="tools"><button class="reset" id="clear" hidden>Clear</button><input type="search" placeholder="Search comments" id="search" aria-label="Search comments"><select id="sort" aria-label="Sort comments"><option>Newest first</option><option>Lowest rating</option><option>Highest rating</option></select></div></section>
-<div class="box" id="table"></div><details id="about"><summary>About this project</summary><p>RetailPulse is an independent demo with 10 sample Walmart reviews. The stars come from the reviewers. Software estimates how they felt from their words and can miss sarcasm or complaints. A department tag means a keyword matched, and one comment can cover several departments.</p><p>Open the full report to compare departments or upload your own CSV. This project is unaffiliated with Walmart. <a href="https://github.com/Steve0a/RetailPulse-AI">View the code on GitHub ↗</a></p></details></main>
+<div class="box" id="table"></div><details id="about"><summary>About this project</summary><p>RetailPulse is an independent demo of Walmart reviews. The stars come from the reviewers. Software estimates how they felt from their words and can miss sarcasm or complaints. A department tag means a keyword matched, and one comment can cover several departments.</p><p>Open the full report to compare departments or upload your own CSV. This project is unaffiliated with Walmart. <a href="https://github.com/Steve0a/RetailPulse-AI">View the code on GitHub ↗</a></p></details></main>
+<script src="reviews.js"></script><script src="pulse.js"></script>
 <script>
-const data=[{"q":"Store was clean and the staff at checkout were very friendly.","r":5,"d":"2026-01-14","s":0.7346,"a":"Checkout"},{"q":"Pickup order was late and nobody answered my question.","r":2,"d":"2026-01-18","s":0,"a":"Pickup"},{"q":"Prices were great, but shelves in grocery were half empty.","r":3,"d":"2026-02-02","s":0.09,"a":"Grocery"},{"q":"Pharmacy team helped me quickly and explained everything clearly.","r":5,"d":"2026-02-11","s":0.4019,"a":"Pharmacy"},{"q":"Long lines at checkout and messy restroom.","r":1,"d":"2026-02-25","s":-0.3612,"a":"Checkout"},{"q":"Electronics associate Marcus was helpful and patient.","r":5,"d":"2026-03-05","s":0.4215,"a":"Electronics"},{"q":"Could not find anyone to help in sporting goods.","r":2,"d":"2026-03-09","s":0.4019,"a":"Sporting goods"},{"q":"Good variety and fair prices. Store felt busy but organized.","r":4,"d":"2026-03-16","s":0.3818,"a":"General merchandise"},{"q":"Online pickup was smooth and fast.","r":5,"d":"2026-03-21","s":0,"a":"Pickup"},{"q":"Cashier seemed rude and the self-checkout area was confusing.","r":2,"d":"2026-04-01","s":-0.5994,"a":"Checkout"}];
-// Keep the original model tags, including reviews with multiple departments.
-for (const [i,r] of data.entries()) {
-  r.tags=[r.a];
-  if(i===0)r.tags.push("General merchandise");
-  if(i===4)r.tags.push("Restrooms");
-  if(i===8)r.tags.push("Checkout");
-}
-
-const $=id=>document.getElementById(id),names=['Positive','Neutral','Negative'],colors=['#138365','#8797ac','#c14941'];
-const mood=r=>r.s>=.05?0:r.s<=-.05?2:1,date=r=>new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-for(const a of [...new Set(data.flatMap(r=>r.tags))].sort())$('dept').add(new Option(a,a));
-let base=[],kind='',value='';
-function clearFilters(){kind=value='';$('search').value='';$('sort').selectedIndex=0}
-function reset(){$('dept').value=$('month').value='';clearFilters();draw()}
-function results(){
-const filter=$('search').value.toLowerCase().trim(),sort=$('sort').selectedIndex;
-let list=base.filter(r=>(!kind||(kind==='tone'?mood(r)===value:kind==='star'?r.r===value:kind==='date'?r.d===value:matches(r,kind,value)))&&r.q.toLowerCase().includes(filter));
-list.sort((a,b)=>sort===1?a.r-b.r:sort===2?b.r-a.r:b.d.localeCompare(a.d));
-$('count').textContent='('+list.length+')';
-$('scope').textContent=[$('dept').selectedOptions[0].text,$('month').selectedOptions[0].text,kind==='tone'?names[value]:kind==='star'?value+' star'+(value===1?'':'s'):kind==='date'?value:kind==='tag'?value:kind==='month'?months[value]:kind==='mix'?bands[Math.floor(value/3)]+' · '+names[value%3]:kind?'1–2 stars':''].filter(Boolean).join(' · ');
-$('clear').hidden=!(kind||filter||sort);
-$('table').innerHTML=list.length?'<div class="row cols"><span>Date</span><span>Review</span><span>Department</span><span>Rating</span><span>How it reads</span></div>'+list.map(r=>'<div class="row"><time>'+date(r)+', 2026</time><p>'+r.q+(r.r<=2&&mood(r)===0?'<span class="hint">Check the wording. The rating is low, but the software read this as positive.</span>':'')+'</p><small>'+r.tags.join(' · ')+'</small><span class="stars" aria-label="'+r.r+' out of 5">'+'★'.repeat(r.r)+'<i>'+'★'.repeat(5-r.r)+'</i></span><span><i class="dot" style="--color:'+colors[mood(r)]+'"></i>'+names[mood(r)]+'</span></div>').join(''):'<div class="item">No matching reviews. <button id="again">Reset filters</button></div>';
-if($('again'))$('again').onclick=reset;
-document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(!!kind&&kind===b.dataset.kind&&String(value)===b.dataset.val)));
-}
-const views=['Star ratings by review','Average rating by month','Reviews by month','Reviews by department','Average rating by department','Reviews by star rating','Words vs. star ratings'];
-views.forEach((v,i)=>$('view').add(new Option(v,i)));
-const months=['Jan','Feb','Mar','Apr'],monthOf=r=>Number(r.d.slice(5,7))-1;
-const average=rows=>rows.reduce((sum,r)=>sum+r.r,0)/rows.length;
-const bands=['1–2 stars','3 stars','4–5 stars'],band=r=>r.r<3?0:r.r===3?1:2;
-const matches=(r,k,v)=>k==='month'?monthOf(r)===v:k==='tag'?r.tags.includes(v):k==='mix'?band(r)*3+mood(r)===v:r.r<=2;
+const $=id=>document.getElementById(id),{tones:names,colors}=Pulse,{rows:data,meta}=window.reviews
+const mood=r=>names.indexOf(r.t)
+const views=[
+ ['Reviews by star rating','r','count'],['Average rating over time','month','average'],
+ ['Reviews over time','month','count'],['Reviews by department','tags','count'],
+ ['Average rating by department','tags','average'],['Feedback by rating','r','mix'],
+ ['Feedback by topic','topics','mix'],['Average rating by topic','topics','average']]
+let base=data
+Pulse.badge($('source'),meta)
+$('dates').textContent=data.length.toLocaleString('en-US')+' reviews · '+Pulse.date(data.at(-1))+' – '+Pulse.date(data[0])
+for(const [name] of views)$('view').add(new Option(name))
+for(const dep of [...new Set(data.flatMap(r=>r.tags))].sort())$('dept').add(new Option(dep))
+for(const m of new Set(data.map(r=>r.d.slice(0,7))))$('month').add(new Option(new Date(m+'-01T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}),m))
 function chart(){
- const v=$('view').selectedIndex,p=$('plot');
- $('position').textContent=(v+1)+' of '+views.length;
- $('back').title='Previous · '+views[(v+views.length-1)%views.length];
- $('next').title='Next · '+views[(v+1)%views.length];
- $('intro').textContent=['Select a bar to read that review.','Select a point to read reviews from that month.','Select a month to read its reviews.','A review can mention more than one department.','Select a department to see the reviews behind its score.','Select a rating to read the matching comments.','Colors show how the software read each comment.'][v];
- p.className='plot';
- if(!base.length){p.replaceChildren();return}
- if(v===0){
- $('plot').innerHTML=[5,4,3,2,1].map(x=>'<span class="axis" style="top:'+(5-x)*20+'%">'+x+'</span>').join('')+base.map(r=>'<button class="column" data-kind="date" data-val="'+r.d+'" data-tip="'+date(r)+' · '+r.r+'/5" aria-label="'+date(r)+', '+r.r+' out of 5"><i style="height:'+20*r.r+'%"></i><span>'+date(r)+'</span></button>').join('');
- return
- }
- if(v===3||v===4){
- p.classList.add('list');
- const tags=[...new Set(base.flatMap(r=>r.tags))].map(tag=>{
- const rows=base.filter(r=>r.tags.includes(tag));
- return {tag,num:v===3?rows.length:average(rows)}
- }).sort((a,b)=>b.num-a.num||a.tag.localeCompare(b.tag));
- const max=v===3?tags[0].num:5;
- p.innerHTML=tags.map(({tag,num})=>`<button data-kind="tag" data-val="${tag}"><b>${v===3?num:num.toFixed(1)+' ★'}</b>${tag}<i style="--v:${100*num/max}%"></i></button>`).join('');
- return
- }
- if(v===6){
- p.classList.add('mix');
- const palette=[colors[0],'#60738b',colors[2]];
- p.innerHTML=bands.map((label,j)=>{
- const rows=base.filter(r=>band(r)===j);
- return '<div><span>'+label+'</span>'+(rows.length?names.map((name,i)=>{
- const n=rows.filter(r=>mood(r)===i).length;
- return n?`<button data-kind="mix" data-val="${j*3+i}" title="${label} · ${name} · ${n}" aria-label="${label}, ${name}, ${n} reviews" style="flex:${n};--color:${palette[i]}">${n}</button>`:''
- }).join(''):'<small>No reviews</small>')+'</div>'
- }).join('')+names.map((name,i)=>`<small><i class="dot" style="--color:${palette[i]}"></i>${name}</small>`).join('');
- return
- }
- const line=v===1,stars=v===5;
- p.classList.add('summary');
- const series=(stars?[1,2,3,4,5]:months.map((_,i)=>i).filter(i=>!$('month').value||i===Number($('month').value)-1)).map(key=>{
- const rows=base.filter(r=>stars?r.r===key:monthOf(r)===key);
- return {key,label:stars?key+'★':months[key],n:rows.length,y:line&&rows.length?average(rows):rows.length}
- });
- const max=line?5:Math.max(...series.map(d=>d.y));
- p.style.backgroundImage='repeating-linear-gradient(to bottom,#e8ecf0 0 1px,transparent 1px '+(100/max)+'%)';
- let html=Array.from({length:max},(_,i)=>`<span class="axis" style="top:${100*i/max}%">${max-i}</span>`).join('');
- if(line)html+='<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+series.map((d,i)=>i&&d.n&&series[i-1].n?`<line x1="${100*(i-.5)/series.length}" x2="${100*(i+.5)/series.length}" y1="${100-20*series[i-1].y}" y2="${100-20*d.y}" stroke="#2464ca" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`:'').join('')+'</svg>';
- p.innerHTML=html+series.map(({key,label,n,y})=>{
- const value=line?(n?y.toFixed(1):'—'):n;
- return `<button class="column" data-kind="${stars?'star':'month'}" data-val="${key}" style="--v:${100*y/max}%" ${n?'':'disabled'} aria-label="${label}, ${line&&n?value+' out of 5, ':''}${n} reviews"><em>${value}</em>${n?(line?'<i class="point"></i>':'<i style="height:var(--v)"></i>'):''}<span>${label}</span></button>`
- }).join('');
+ const i=$('view').selectedIndex,[title,key,mode]=views[i]
+ $('position').textContent=(i+1)+' of '+views.length
+ $('intro').textContent='Select a group to read the matching reviews.'
+ Pulse.chart($('plot'),base,key,mode)
 }
-function change(step){
- const s=$('view');
- if(step)s.selectedIndex=(s.selectedIndex+step+views.length)%views.length;
- $('plot').style.removeProperty('background-image');
- chart();results();
- const p=$('plot');
- p.style.setProperty('--shift',step<0?'-7px':'7px');
- void p.offsetWidth;p.classList.add('enter');
+function results(){
+ const sort=$('sort').selectedIndex,q=$('search').value.trim().toLowerCase()
+ const list=base.filter(r=>r.q.toLowerCase().includes(q))
+ if(sort)list.sort((a,b)=>sort===1?a.r-b.r:b.r-a.r)
+ $('count').textContent='('+list.length+')'
+ $('clear').hidden=!(q||sort)
+ Pulse.table($('table'),list)
 }
-$('back').onclick=()=>change(-1);
-$('next').onclick=()=>change(1);
-$('view').onchange=()=>change(0);
-document.querySelector('.browse').onkeydown=e=>{
- if(e.target.tagName==='BUTTON'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}
-};
 function draw(){
-base=data.filter(r=>(!$('dept').value||r.tags.includes($('dept').value))&&(!$('month').value||r.d.slice(5,7)===$('month').value));
+ base=data.filter(r=>(!$('dept').value||r.tags.includes($('dept').value))&&r.d.startsWith($('month').value))
 const n=base.length,c=names.map((_,i)=>base.filter(r=>mood(r)===i).length),pct=x=>n?Math.round(100*x/n)+'%':'—';
 $('stats').innerHTML=['Reviews','Average rating',...names].map((k,i)=>'<button class="stat" data-kind="'+(i<2?'':'tone')+'" data-val="'+(i-2)+'" '+(!n?'disabled':'')+'><span>'+k+'</span><strong>'+(i===0?n:i===1?n?(base.reduce((v,r)=>v+r.r,0)/n).toFixed(1):'—':pct(c[i-2]))+'</strong><small>'+(i===0?'':i===1?'/ 5':c[i-2]+' of '+n)+'</small></button>').join('');
 $('panels').hidden=!n;
 chart();
 $('groups').innerHTML=names.map((a,i)=>'<button class="group" data-kind="tone" data-val="'+i+'" '+(!c[i]?'disabled':'')+'><span>'+a+'</span><div class="track"><i style="--color:'+colors[i]+';width:'+pct(c[i])+'"></i></div><b>'+pct(c[i])+'</b></button>').join('');
 $('ratings').innerHTML=[5,4,3,2,1].map(x=>{let v=base.filter(r=>r.r===x).length;return '<button class="rating" data-kind="star" data-val="'+x+'" aria-label="'+x+' stars, '+v+' reviews" '+(!v?'disabled':'')+'>'+x+'★ <b>'+v+'</b></button>'}).join('');
-const checkout=base.filter(r=>r.tags.includes('Checkout')),issues=checkout.filter(r=>r.r<=2).length,bad=base.filter(r=>r.r<=2).length;
-$('finding').innerHTML=!n?'No reviews for this month and department.':issues>=2?'<strong>Checkout</strong> · '+issues+' of '+checkout.length+' comments linked to checkout gave 1–2 stars. Shoppers mentioned long lines and confusing self-checkout.':bad?'<strong>'+bad+' of '+n+'</strong> reviews gave one or two stars.':'All selected reviews gave at least three stars.';
-$('action').textContent=!n?'Reset filters':issues>=2?'Read checkout reviews ↓':bad?'Read low ratings ↓':'Read comments ↓';
-$('action').onclick=()=>{if(!n)return reset();clearFilters();if(issues>=2){$('dept').value='Checkout';$('sort').selectedIndex=1}else if(bad)kind='low';draw();jump()};
-results()
+ $('groups').replaceChildren(...Array.from($('groups').children).sort((a,b)=>c[b.dataset.val]-c[a.dataset.val]))
+ for(const b of document.querySelectorAll('[data-kind]')){
+  const {kind,val}=b.dataset
+  b.onclick=()=>Pulse.show(base.filter(r=>kind==='tone'?mood(r)===+val:kind==='star'?r.r===+val:true),kind==='tone'?names[val]:kind==='star'?val+' stars':'Reviews')
+ }
+ const low=base.filter(r=>r.r<=2)
+ $('finding').textContent=n?low.length+' of '+n+' reviews gave one or two stars.':'No reviews match these filters.'
+ $('action').textContent=n?'Read low ratings →':'Reset filters'
+ $('action').hidden=n>0&&!low.length
+ $('action').onclick=n?()=>Pulse.show(low,'One or two stars'):reset
+ results()
 }
-function jump(){$('heading').focus({preventScroll:true});$('reviews').scrollIntoView({block:'start'})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;const toggle=b.getAttribute('aria-pressed')==='true';clearFilters();if(!toggle){kind=b.dataset.kind;value=kind==='date'||kind==='tag'?b.dataset.val:Number(b.dataset.val);if(value===-1)$('sort').selectedIndex=1}results();jump()});
-$('dept').onchange=$('month').onchange=()=>{clearFilters();draw()};$('reset').onclick=reset;$('search').oninput=$('sort').onchange=results;$('clear').onclick=()=>{clearFilters();results();$('search').focus()};document.querySelector('[href="#about"]').onclick=()=>$('about').open=true;draw();
+function reset(){$('dept').value=$('month').value=$('search').value='';$('sort').selectedIndex=0;draw()}
+$('reset').onclick=reset
+$('clear').onclick=()=>{$('search').value='';$('sort').selectedIndex=0;results()}
+$('dept').onchange=$('month').onchange=draw
+$('view').onchange=chart
+$('search').oninput=$('sort').onchange=results
+for(const [id,n] of [['back',-1],['next',1]])$(id).onclick=()=>{$('view').selectedIndex=($('view').selectedIndex+n+views.length)%views.length;chart()}
+draw()
 </script></body></html>

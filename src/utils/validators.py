@@ -35,7 +35,7 @@ def standardize_reviews_df(df: pd.DataFrame, default_source: str = "Unknown") ->
     df["reviewer_name"] = df["reviewer_name"].fillna("Anonymous").astype(str).str.strip()
     df["source"] = df["source"].fillna(default_source).astype(str).str.strip()
 
-    return df[STANDARD_COLUMNS]
+    return df[STANDARD_COLUMNS + [c for c in ("store_name","store_number","city","address","review_url","image_url","video_url") if c in df]]
 
 
 def validate_reviews_df(df: pd.DataFrame) -> list[str]:
@@ -62,3 +62,4 @@ def validate_reviews_df(df: pd.DataFrame) -> list[str]:
         errors.append("The review dates could not be read. Please check the file and try again.")
 
     return errors
+

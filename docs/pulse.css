@@ -1,0 +1,76 @@
+.rpGraph,.rpDialog,.rpRows,.rpBadge,.rpNav{color:#1c3046;font:14px/1.45 "IBM Plex Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.rpGraph{clear:both;max-height:345px;overflow:auto;padding:5px 2px}
+.rpBadge{display:flex;align-items:center;gap:12px;font-size:13px;color:#536172;margin:4px 0}
+.rpBadge b{color:#203044;font-size:15px}
+.rpBadge svg{flex:none}
+.rpGraph button,.rpDialog button,.rpRows button,.rpNav button{background:none;border:none;color:inherit;font:inherit;padding:4px;min-height:0;cursor:pointer}
+.rpGraph button:hover,.rpRows button:hover,.rpNav button:hover{background:#f1f6fc;color:#004cbd}
+.rpBars{clear:both;display:grid;gap:3px}
+.rpGraph .rpBar{display:grid;align-items:center;grid-template-columns:minmax(100px,24%) 1fr 44px;gap:12px;text-align:left;width:100%;min-height:33px}
+.rpBar span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.rpBar svg{flex:none}
+.rpBar i{display:block;background:#edf2f9;border-radius:3px;height:13px}
+.rpBar i i{background:#2763c6}
+.rpBar:hover i i{background:#003785}
+.rpBar b{text-align:right}
+.rpGraph .rpOrder{float:right;font-size:13px;min-height:30px;border:1px solid #ced8e3;border-radius:5px;padding:3px 10px;color:#164b96;background:white}
+.rpMatrix{display:grid;grid-template-columns:minmax(90px,2fr) repeat(3,1fr) .7fr;text-align:center;gap:4px;align-items:stretch}
+.rpMatrix button:nth-child(5n+1){text-align:left;overflow-wrap:anywhere}
+.rpMatrix button{border-radius:4px}
+.rpMatrix button:enabled:hover,.rpTree button:hover{outline:2px solid #0053bc;outline-offset:-2px}
+.rpTimeline{display:flex;height:210px;position:relative;background:repeating-linear-gradient(0deg,transparent 0 44px,#ebf0f6 44px 45px)}
+.rpTimeline svg{position:absolute;top:0;width:100%;height:180px;pointer-events:none}
+.rpTimeline button{position:relative;flex:1;font-size:12px;padding:0}
+.rpTimeline button:hover{background:#2464ca12}
+.rpTimeline span,.rpTimeline b{position:absolute;left:0;width:100%;bottom:0}
+.rpTimeline b:after{content:"";display:block;width:10px;height:10px;margin:4px auto;border-radius:50%;background:#2464ca;outline:2px solid white}
+.rpRing{display:grid;place-items:center;width:170px;height:170px;margin:8px auto;border-radius:50%;cursor:pointer}
+.rpRing button{background:white;width:110px;height:110px;border-radius:50%;font-size:23px;font-weight:600}
+.rpTree{display:flex;flex-direction:column;min-height:240px;gap:4px}
+.rpTree div{display:flex;gap:4px;min-height:70px}
+.rpTree button{border-radius:4px;overflow-wrap:anywhere}
+.rpTree strong{display:block;font-size:18px}
+.rpDialog{border:none;padding:0;border-radius:12px;width:min(1100px,94vw);max-height:86dvh;margin:auto;box-shadow:0 14px 80px #091f4430;background:white}
+.rpDialog::backdrop{background:#10264065}
+.rpTop,.rpNav{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px}
+.rpTop{position:sticky;top:0;background:white;border-bottom:1px solid #dfe4e9;font-size:18px;z-index:1}
+.rpTop button{font-size:25px;width:38px}
+.rpNav{justify-content:center;flex-wrap:wrap}
+.rpNav button,.rpLink{display:inline-flex;gap:6px;align-items:center;color:#004cbd;border:1px solid #dae2ed;border-radius:6px;padding:7px 12px}
+.rpNav button:disabled{opacity:.4}
+.rpInside{padding:16px}
+.rpInside .rpFull{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.6}
+.rpSearch{border:1px solid #ccd6df;border-radius:6px;padding:9px;margin-bottom:12px;width:min(360px,100%);background:white;color:#18334a}
+.rpRows .rpRow{display:grid;grid-template-columns:102px minmax(0,1fr) 17% 90px 145px;align-items:center;gap:14px;text-align:left;border-bottom:1px solid #e5eaf0;width:100%;padding:13px;overflow-wrap:anywhere}
+.rpHeader{background:#f2f5f9;font-weight:600}
+.rpText,.rpquote blockquote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rpStars{color:#1456ba;letter-spacing:1px;white-space:nowrap}
+.rpStars i{color:#c8d0dc;font-style:normal}
+.rpquote,.rpmetrics>div{cursor:pointer}
+.rpquote:hover,.rpmetrics>div:hover{background:#f5f8fc}
+.st-key-reportbody [data-testid=stColumn]>div,.st-key-reportbody .st-key-details,.st-key-reportbody .st-key-chartbox{height:100%}
+.st-key-details .st-key-reviewsteps{margin-top:auto;padding-bottom:12px}
+.st-key-reportbody .st-key-chartbox{margin-top:0}
+.step,.st-key-steps button,.st-key-reviewsteps button,[data-baseweb=select] svg,.st-key-steps button span,.st-key-reviewsteps button span{color:#0053c6!important}
+@media(prefers-reduced-motion:no-preference){
+ .step,.app,.st-key-steps button,.st-key-reviewsteps button,.rpOrder,main select,[data-baseweb=select] svg{animation:rpPulse 3s ease-in-out infinite}
+ @keyframes rpPulse{50%{box-shadow:0 0 0 5px #1465df17;filter:brightness(1.1)}}
+ .step:active,.app:active,.st-key-steps button:active,.st-key-reviewsteps button:active,select:active{transform:scale(.92);animation:none}
+ .rpGraph,.rpDialog[open]{animation:rpAppear .19s ease-out}
+ @keyframes rpAppear{from{opacity:.45;transform:translateY(4px)}}
+}
+@media(max-width:800px){
+ .rpRows .rpRow{grid-template-columns:1fr auto;gap:6px}
+ .rpRows .rpHeader{display:none}
+ .rpText{grid-column:1/-1;grid-row:2}
+ .rpRow .rpStars{grid-column:2;grid-row:1}
+ .rpMatrix,.rpTree button{font-size:12px}
+ .rpTree div{flex-wrap:wrap}
+ .rpTree button{min-width:85px;min-height:64px}
+ .rpBadge svg{width:66px}
+}
+@media(min-width:950px){
+.st-key-reportbody [data-testid=stColumn] [data-testid=stVerticalBlock]:has(>.st-key-chartbox),.st-key-reportbody [data-testid=stColumn] [data-testid=stVerticalBlock]:has(>.st-key-details){height:100%}
+.st-key-reportbody [data-testid=stColumn] .st-key-chartbox,.st-key-reportbody [data-testid=stColumn] .st-key-details{min-height:306px}
+}
+main select{appearance:none;background:white url("data:image/svg+xml,%3Csvg width='14' height='9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L7 7L13 1' fill='none' stroke='%230052bc' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center!important;padding-right:30px!important}

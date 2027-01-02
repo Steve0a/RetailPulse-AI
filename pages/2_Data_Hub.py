@@ -11,7 +11,7 @@ with st.container(key="source"):
     st.subheader("Choose a review set", anchor=False)
     mode = st.radio(
         "Source",
-        ["Upload a CSV", "Sample reviews"],
+        ["Upload a CSV", "Walmart reviews"],
         horizontal=True,
         label_visibility="collapsed",
     )
@@ -54,9 +54,9 @@ with st.container(key="source"):
                     "Could not process this CSV. Check the column names, dates and ratings. Your previous reviews are unchanged."
                 )
     else:
-        st.caption("Explore 10 sample Walmart reviews without uploading a file.")
-        if st.button("Use sample reviews", icon=":material/check:", type="primary"):
-            df, processed = demo("role-tags-v2")
+        st.caption("Explore the bundled Walmart reviews without uploading a file.")
+        if st.button("Use Walmart reviews", icon=":material/check:", type="primary"):
+            df, processed = demo("reviews-v3")
             reset()
             st.session_state.update(
                 reviews_df=df,
@@ -85,3 +85,4 @@ with st.container(key="source"):
 if st.session_state.get("processed_reviews_df") is not None:
     df = prepare(st.session_state.processed_reviews_df)
     source(df)
+

@@ -1,9 +1,8 @@
-streamlit>=1.50,<2
+streamlit>=1.69,<2
 pandas>=2.2,<3.1
 numpy>=2.1,<2.6
 requests>=2.32,<3
-nltk>=3.9,<4
-spacy>=3.8.7,<3.9
+vaderSentiment==3.3.2
 plotly>=6,<7
 python-dateutil>=2.9,<3
-en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+

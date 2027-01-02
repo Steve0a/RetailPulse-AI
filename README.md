@@ -2,25 +2,16 @@
 
 [**Open the interactive dashboard**](https://steve0a.github.io/RetailPulse-AI/) · [Full analysis and CSV upload](https://retailpulse-steve.streamlit.app/) · [Sample reviews](data/demo_walmart_reviews.csv)
 
-**Which comments would you read first?** Two of four reviews tagged checkout gave one or two stars. One mentions long lines and another describes confusing self-checkout. A manager could observe queue times and how quickly shoppers get help before deciding what to change.
+**520 of 1,000 reviews gave one or two stars.** Among 290 comments tagged Checkout, 166 gave one or two stars. Open a bar to check the comments before choosing a service improvement.
 
-This independent portfolio demo uses **10 sample reviews**. It demonstrates the workflow. 
+The supplied Google Maps review snapshot covers Walmart Supercenter #4553, Kansas City, MO, from November 2011 to December 2026. It represents the selected reviews only. Ratings describe the whole visit. Automated text labels can misread complaints and sarcasm. One review can match several topics.
 
 ## Explore the evidence
 
-- Select a month or department to update the overview. Select a star rating or a group of comments to narrow the review list.
-- Check the two-star comments. The sporting goods review scored positive despite describing a shopper who could not find help.
-- Open the Python app for trends, customer topics, alerts, department comparisons and staff mentions. Use **Upload reviews** for a CSV file. Use only non-sensitive data.
-
-## How it works
-
-| Measure | Demo result | Interpretation |
-| --- | --- | --- |
-| Average rating | 3.4 / 5 | Four ratings are one or two stars |
-| Text sentiment | 6 positive, 2 neutral, 2 negative | VADER compound score on cleaned review text |
-| Checkout | 4 tagged reviews | A keyword can match an unrelated context. Inspect the wording |
-
-VADER scores at least 0.05 are positive and scores at or below −0.05 are negative. Department and topic tags can overlap. Staff mentions use spaCy and explicit role-name patterns. Verify names manually before interpreting comments. No employee performance conclusions are warranted.
+- Filter by department and month. Select a chart mark, then a comment to read the full text.
+- Compare ratings, feedback, topics, staff references and trends in the full report. Alerts compare two consecutive windows ending at the latest review.
+- Average rating is 2.61/5. VADER classified 512 comments as positive, 68 as neutral and 420 as negative, with thresholds of ±0.05.
+- Staff detection requires both a dictionary match and context. It misses some names and can misidentify a customer. Verify each reference before drawing conclusions.
 
 ## Run locally
 
@@ -31,6 +22,8 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The first run needs network access for the VADER lexicon. The full app on Community Cloud may need to wake up. The [GitHub Pages overview](docs/index.html) is self-contained and runs independently. It contains a fixed snapshot of the demo. Refresh its scores and tags when the sample or analysis changes. Visitor uploads never update the public snapshot.
+The full report may need to wake up. The GitHub Pages dashboard runs independently. To refresh both, update the public CSV and run `python -m src.presentation` before committing the CSV and docs/reviews.js. Remove private information before publication. Visitor uploads stay separate.
+
+Required CSV fields are review_text, rating and iso_date. Optional store_name, store_number, city and address identify a store. Optional review_url, image_url and video_url enable Google links when supplied.
 
 Independent project, unaffiliated with Walmart.

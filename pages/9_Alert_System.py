@@ -1,8 +1,8 @@
 import pandas as pd
-import plotly.graph_objects as go
+
 import streamlit as st
 
-from src.report import BLUE, report
+from src.report import chart, report
 
 NEGATIVE_THRESHOLD = 0.35
 LOW_SENTIMENT_THRESHOLD = -0.10
@@ -186,16 +186,8 @@ def alerts(df):
                     items = [item for item in items if item[k] == chosen]
         periods = [summary["previous_df"], summary["recent_df"]]
         labels = [f"Previous {days} days", f"Last {days} days"]
-        counts = [len(rows) for rows in periods]
-        kind = "Sample" if st.session_state.data_source == "Demo Walmart Data" else "Uploaded"
-        st.caption(f"{kind} reviews through {summary['latest_date']:%b %d, %Y}")
-        fig = go.Figure(go.Bar(x=labels, y=counts, text=counts, textposition="outside",
-                               marker_color=["#8292a6", BLUE], hovertemplate="%{x} · %{y} reviews<extra></extra>"))
-        fig.update_layout(height=235, margin=dict(t=20,b=25,l=20,r=15), bargap=.62,
-                          plot_bgcolor="white", paper_bgcolor="white", dragmode=False)
-        fig.update_yaxes(range=[0,max(counts+[MIN_RECENT_REVIEWS])*1.25],gridcolor="#e6ebf0",fixedrange=True)
-        fig.update_xaxes(fixedrange=True)
-        st.plotly_chart(fig,theme=None,config={"displayModeBar":False})
+        selected = pd.concat([rows.assign(period=label) for rows,label in zip(periods,labels)])
+        chart(selected, "Alerts")
         for item in items:
             st.markdown("**" + item["title"] + "**")
             if item["level"] == "Info":
@@ -204,14 +196,6 @@ def alerts(df):
                 st.write(item["message"])
             if item["type"] != "System":
                 st.caption(f"{item['priority']} priority · {item['type']} · {item['status']}")
-        with st.expander("View underlying data", icon=":material/table_chart:"):
-            st.dataframe(pd.DataFrame({
-                "Period": labels, "Reviews": counts,
-                "Negative comments": [int(rows.Feedback.eq("Negative").sum()) for rows in periods],
-                "Average stars": [rows.Stars.mean() for rows in periods],
-            }),hide_index=True,width="stretch")
-            if len(items)>1:
-                st.dataframe(pd.DataFrame(items)[["title","priority","type","status"]],hide_index=True,width="stretch")
 
 
 report("Alerts", alerts)
